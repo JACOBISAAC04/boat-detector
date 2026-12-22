@@ -54,10 +54,21 @@ class Detector:
 
         Returns N x 4 boxes (x1, y1, x2, y2 in the image's own pixels) and N scores, best first.
         """
+        return self.finish(self.propose(image, confidence), iou_threshold)
+
+    def propose(self, image: np.ndarray, confidence: float) -> tuple:
+        """Everything up to NMS: the boxes still sit in the square and may repeat."""
         height, width = image.shape[:2]
         square, scale, left, top = letterbox(image, self.size)
-        output = self.session.run(None, {self.input_name: prepare(square)})[0][0]
+        boxes, scores = decode(self.run(prepare(square)), confidence, self.class_ids)
+        return boxes, scores, (scale, left, top, width, height)
 
-        boxes, scores = decode(output, confidence, self.class_ids)
+    def run(self, numbers: np.ndarray) -> np.ndarray:
+        """The model itself: (1, 3, size, size) in, (4 + classes, candidates) out."""
+        return self.session.run(None, {self.input_name: numbers})[0][0]
+
+    def finish(self, proposal: tuple, iou_threshold: float) -> tuple[np.ndarray, np.ndarray]:
+        """Remove duplicates, then map the boxes back to the original image."""
+        boxes, scores, placement = proposal
         keep = nms(boxes, scores, iou_threshold)[:MAX_BOXES]
-        return undo_letterbox(boxes[keep], scale, left, top, width, height), scores[keep]
+        return undo_letterbox(boxes[keep], *placement), scores[keep]
