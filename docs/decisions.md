@@ -38,3 +38,20 @@ Each entry: the decision, the reason, and what it costs.
 - **Decision:** images up to 25 MB and 64 megapixels. Clips up to 200 MB, 20 s (with 0.25 s to spare), 1,250 frames and 4K.
 - **Reason:** the brief sets 20 s. The other limits stop one upload from using all the memory or time.
 - **Cost:** slow-motion clips (120 or 240 frames per second) near 20 s are refused.
+
+## 2026-12-22: The gateway serves the web page itself
+- **Reason:** the page is three static files, and nginx is good at serving those. Two containers instead of three.
+- **Cost:** changing the page means rebuilding the gateway image.
+
+## 2026-12-22: The page draws the boxes, not the server
+- **Decision:** the page asks once for every box above 0.05, then the slider filters them in the browser. For clips it asks with `draw=false`, so the video comes back without painted boxes.
+- **Reason:** the slider answers at once, with no new request.
+- **Cost:** boxes under 0.05 can't be shown, the drawing code exists twice (Python and JavaScript), and full-screen video is turned off because the boxes would not follow it.
+
+## 2026-12-22: Port 8080, changeable with `BOAT_PORT`
+- **Reason:** another program may already use 8080, as on Jacob's laptop.
+- **Cost:** none for normal use.
+
+## 2026-12-22: Memory limits of 3 GB (service) and 256 MB (gateway)
+- **Reason:** it must run on an 8 GB laptop. The peak we saw was 1.76 GB, with a 63-megapixel image and a 176 MB clip sent one after the other.
+- **Cost:** several very large uploads at the same moment could reach the limit. Docker would then restart the service.
