@@ -25,6 +25,8 @@ services:
     restart: unless-stopped
     ports:
       - "${BOAT_PORT:-8080}:80"  # set BOAT_PORT if 8080 is already in use
+    volumes:
+      - ./web:/usr/share/nginx/html:ro  # always serve the files on disk, never an old copy
     depends_on:
       service:
         condition: service_healthy
