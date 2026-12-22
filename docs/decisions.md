@@ -55,3 +55,14 @@ Each entry: the decision, the reason, and what it costs.
 ## 2026-12-22: Memory limits of 3 GB (service) and 256 MB (gateway)
 - **Reason:** it must run on an 8 GB laptop. The peak we saw was 1.76 GB, with a 63-megapixel image and a 176 MB clip sent one after the other.
 - **Cost:** several very large uploads at the same moment could reach the limit. Docker would then restart the service.
+
+## 2026-12-22: Downloads from the page use the server's default confidence
+- **Decision:** the annotated image or video is requested again without a confidence value when the button is pressed. The JSON download is filtered in the page at the same default (0.25).
+- **Reason:** the download is exactly what the API returns, and someone who never downloads a clip doesn't wait for a second version.
+- **Cost:** downloading an annotated clip takes about as long as the first run, and the download doesn't follow the slider. The page says both.
+
+## 2026-12-22: Known issue: the 0.7 NMS limit leaves duplicate boxes
+- **Seen:** on `samples/harbour_ships.mp4`, frame 5 (counting from 0) has two boxes on the small boat, with IoU 0.692. That is just under the 0.7 limit, so NMS keeps both. This is with the placeholder model.
+- **Decision:** leave 0.7 for now. Tune the NMS limit and the confidence on **Split B validation only**, never on this clip.
+- **Reason:** one clip without labels can't show whether a lower limit also removes real boats that are close together. Tuning on a demo clip would only make the demo look better.
+- **Cost:** until then, some boats are counted twice.

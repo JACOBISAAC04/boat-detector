@@ -159,5 +159,6 @@ Done when: `docker compose up` works and the parity test passes.
 - On Jacob's laptop port 8080 is used by another project, so start with `BOAT_PORT=8090`. Port 8080 was checked on 22 Dec and works when that project is stopped.
 - Swapping the model: add the `.onnx` file and change `models/model.json`. No test edits needed.
 - Blocked: the MODD server (`vision.fe.uni-lj.si`) is down from two networks. Jacob emailed RSKD on 22 Dec. Use only the official `modd_dataset1.0.zip` or a copy RSKD supplies: no MODD2, no Kaggle copies.
+- Tune the NMS limit (0.7 leaves duplicates) and confidence on Split B validation only, never on the sample clip.
 - Placeholder model: stock COCO YOLO11n, for testing the pipeline only, never reported as our trained model. Swap in the Split B model later.
 - Open questions: when will RSKD reply? If there is no data by 24 Dec, what do we submit?
