@@ -156,7 +156,7 @@ Done when: `docker compose up` works and the parity test passes.
 **Now**
 - Done: repo, ONNX export of the placeholder, all of `detector/` (IoU, letterbox, inference, NMS, drawing), the service with `/health`, `/detect` and `/detect/video`, web page, gateway, `docker compose up`
 - Next step: data scripts and Colab notebook, tested on a tiny fake dataset
-- On Jacob's laptop port 8080 is used by another project, so start with `BOAT_PORT=8090`. Check port 8080 once before submitting.
+- On Jacob's laptop port 8080 is used by another project, so start with `BOAT_PORT=8090`. Port 8080 was checked on 22 Dec and works when that project is stopped.
 - Swapping the model: add the `.onnx` file and change `models/model.json`. No test edits needed.
 - Blocked: the MODD server (`vision.fe.uni-lj.si`) is down from two networks. Jacob emailed RSKD on 22 Dec. Use only the official `modd_dataset1.0.zip` or a copy RSKD supplies: no MODD2, no Kaggle copies.
 - Placeholder model: stock COCO YOLO11n, for testing the pipeline only, never reported as our trained model. Swap in the Split B model later.
