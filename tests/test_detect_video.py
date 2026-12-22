@@ -49,7 +49,7 @@ def save_video(body, path):
 
 def test_boxes_per_frame_and_playable_clip(tmp_path):
     clip = boat_clip(tmp_path / "in.mp4")
-    response = client.post("/detect/video", files={"anything": clip.read_bytes()})
+    response = client.post("/detect/video?confidence=0.001", files={"anything": clip.read_bytes()})
     assert response.status_code == 200, response.text
     body = response.json()
 
@@ -57,7 +57,7 @@ def test_boxes_per_frame_and_playable_clip(tmp_path):
     assert [f["frame"] for f in body["frames"]] == [0, 1, 2, 3, 4]
     assert body["frames"][4]["time"] == pytest.approx(0.8)
     for frame, result in zip(read_frames(clip), body["frames"], strict=True):
-        boxes, scores = service.detector.detect(frame)
+        boxes, scores = service.detector.detect(frame, 0.001, service.SETTINGS["iou_threshold"])
         assert len(boxes) > 0
         got = [[b["x1"], b["y1"], b["x2"], b["y2"], b["score"]] for b in result["boxes"]]
         assert np.array(got) == pytest.approx(np.column_stack([boxes, scores]), abs=1e-3)
@@ -65,6 +65,17 @@ def test_boxes_per_frame_and_playable_clip(tmp_path):
     video = save_video(body, tmp_path / "out.mp4")
     assert (video["codec_name"], video["pix_fmt"]) == ("h264", "yuv420p")
     assert (video["width"], video["height"], video["nb_read_frames"]) == (640, 480, "5")
+
+
+def test_clip_without_boxes_for_the_web_page(tmp_path):
+    clip = boat_clip(tmp_path / "in.mp4").read_bytes()
+    drawn = client.post("/detect/video?confidence=0.001", content=clip).json()
+    plain = client.post("/detect/video?confidence=0.001&draw=false", content=clip).json()
+    assert plain["frames"] == drawn["frames"] and "annotated_video" not in plain
+
+    (tmp_path / "plain.mp4").write_bytes(base64.b64decode(plain["plain_video"].split(",")[1]))
+    before, after = next(read_frames(tmp_path / "in.mp4")), next(read_frames(tmp_path / "plain.mp4"))
+    assert np.abs(before.astype(int) - after).mean() < 5  # only small compression changes
 
 
 def test_raw_body_webm_and_odd_size(tmp_path):

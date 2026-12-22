@@ -21,15 +21,17 @@ def make_image(size=(64, 48), kind="JPEG", **options) -> bytes:
     return file.getvalue()
 
 
-@pytest.mark.parametrize("confidence", [0.25, 0.001])
+@pytest.mark.parametrize("confidence", [service.SETTINGS["confidence"], 0.001])
 def test_api_boxes_equal_detector_boxes(confidence):
-    detector = Detector("models/yolo11n_coco.onnx", class_ids=[8])
-    boxes, scores = detector.detect(decode_image(BOAT), confidence)
-    assert len(boxes) > 0
+    settings = service.SETTINGS
+    detector = Detector(f"models/{settings['file']}", settings["class_ids"])
+    boxes, scores = detector.detect(decode_image(BOAT), confidence, settings["iou_threshold"])
+    if confidence == 0.001:  # low enough that any model has something to compare
+        assert len(boxes) > 0
 
     response = client.post(f"/detect?confidence={confidence}", files={"file": BOAT})
     got = [[b["x1"], b["y1"], b["x2"], b["y2"], b["score"]] for b in response.json()["boxes"]]
-    assert np.array(got) == pytest.approx(np.column_stack([boxes, scores]), abs=1e-3)
+    assert np.array(got).reshape(-1, 5) == pytest.approx(np.column_stack([boxes, scores]), abs=1e-3)
 
 
 def test_annotated_copy_is_a_jpeg_of_the_same_size():

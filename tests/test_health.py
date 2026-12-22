@@ -1,12 +1,11 @@
 from fastapi.testclient import TestClient
 
-from service.app import app
+from service.app import SETTINGS, app
 
 
-def test_health_says_this_is_the_placeholder():
+def test_health_describes_the_model_in_model_json():
     response = TestClient(app).get("/health")
     assert response.status_code == 200
-    body = response.json()
-    assert body["ready"] is True
-    assert body["model"] == "yolo11n-coco" and body["version"] == "placeholder-1"
-    assert body["placeholder"] is True and "Placeholder" in body["note"]
+    names = ("version", "placeholder", "note", "confidence")
+    expected = {"ready": True, "model": SETTINGS["name"], **{name: SETTINGS[name] for name in names}}
+    assert response.json() == expected

@@ -37,6 +37,7 @@ def health() -> dict:
         "version": SETTINGS["version"],
         "placeholder": SETTINGS["placeholder"],
         "note": SETTINGS["note"],
+        "confidence": SETTINGS["confidence"],
     }
 
 
@@ -74,14 +75,19 @@ def detect_image(data: bytes, confidence: float) -> dict:
 
 
 @app.post("/detect/video")
-async def detect_video(request: Request, confidence: Confidence = SETTINGS["confidence"]) -> dict:
+async def detect_video(
+    request: Request, confidence: Confidence = SETTINGS["confidence"], draw: bool = True
+) -> dict:
+    """draw=false returns the clip without boxes, for the web page, which draws its own."""
     data = await read_upload(request, MAX_VIDEO_MB)
-    return await run_in_threadpool(detect_clip, data, confidence)
+    return await run_in_threadpool(detect_clip, data, confidence, draw)
 
 
-def detect_clip(data: bytes, confidence: float) -> dict:
+def detect_clip(data: bytes, confidence: float, draw: bool) -> dict:
     try:
-        fps, results, mp4 = annotate_clip(data, detector, confidence, SETTINGS["iou_threshold"])
+        fps, results, mp4 = annotate_clip(
+            data, detector, confidence, SETTINGS["iou_threshold"], draw
+        )
     except BadClip as error:
         status = 415 if isinstance(error, UnsupportedClip) else 400
         raise HTTPException(status, str(error)) from error
@@ -92,5 +98,5 @@ def detect_clip(data: bytes, confidence: float) -> dict:
             {"frame": number, "time": number / fps, "boxes": to_json(boxes, scores)}
             for number, (boxes, scores) in enumerate(results)
         ],
-        "annotated_video": data_url("video/mp4", mp4),
+        "annotated_video" if draw else "plain_video": data_url("video/mp4", mp4),
     }

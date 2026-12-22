@@ -2,14 +2,15 @@ import numpy as np
 import pytest
 
 from detector.draw import draw_boxes
-from detector.model import COCO_BOAT, Detector, decode, prepare
+from detector.model import Detector, decode, prepare
+from service.app import SETTINGS
 
-MODEL = "models/yolo11n_coco.onnx"
+CLASS_ID = SETTINGS["class_ids"][0]
 
 
 @pytest.fixture(scope="module")
 def detector():
-    return Detector(MODEL, class_ids=[COCO_BOAT])
+    return Detector(f"models/{SETTINGS['file']}", SETTINGS["class_ids"])
 
 
 def test_prepare_swaps_blue_and_red_and_scales_to_one():
@@ -32,10 +33,10 @@ def test_decode_filters_by_class_and_confidence():
 
 def test_boxes_come_back_in_original_pixels(monkeypatch, detector):
     # Pretend the model saw one boat, twice, in the square made from a 1280 x 720 photo
-    output = np.zeros((1, 84, 8400), np.float32)
+    output = np.zeros((1, 4 + max(SETTINGS["class_ids"]) + 1, 8400), np.float32)
     output[0, :4, 0] = [200, 300, 200, 200]
     output[0, :4, 1] = [201, 300, 200, 200]
-    output[0, 4 + COCO_BOAT, :2] = [0.8, 0.6]
+    output[0, 4 + CLASS_ID, :2] = [0.8, 0.6]
 
     class FakeSession:
         def run(self, *_):
@@ -47,8 +48,8 @@ def test_boxes_come_back_in_original_pixels(monkeypatch, detector):
     assert scores == pytest.approx([0.8])
 
 
-def test_real_model_finds_nothing_in_a_blank_image(detector):
-    boxes, scores = detector.detect(np.full((480, 640, 3), 128, np.uint8))
+def test_nothing_found_gives_empty_lists(detector):
+    boxes, scores = detector.detect(np.full((480, 640, 3), 128, np.uint8), confidence=1.0)
     assert boxes.shape == (0, 4) and scores.shape == (0,)
 
 

@@ -28,12 +28,12 @@ class UnsupportedClip(BadClip):
 
 
 def annotate_clip(
-    data: bytes, detector: Detector, confidence: float, iou_threshold: float
+    data: bytes, detector: Detector, confidence: float, iou_threshold: float, draw: bool = True
 ) -> tuple[float, list[tuple[np.ndarray, np.ndarray]], bytes]:
-    """Return frames per second, (boxes, scores) for every frame, and the annotated mp4."""
+    """Return frames per second, (boxes, scores) for every frame, and the finished mp4."""
     # The folder and everything in it is deleted when this block ends, even after an error
     with tempfile.TemporaryDirectory(prefix="clip-") as folder:
-        source, target = Path(folder, "source"), Path(folder, "annotated.mp4")
+        source, target = Path(folder, "source"), Path(folder, "result.mp4")
         source.write_bytes(data)
         fps = check_clip(source)
 
@@ -45,12 +45,13 @@ def annotate_clip(
                 results.append((boxes, scores))
                 if encoder is None:
                     encoder = start_encoder(target, frame.shape[1], frame.shape[0], fps)
-                encoder.stdin.write(draw_boxes(frame, boxes, scores).tobytes())
+                picture = draw_boxes(frame, boxes, scores) if draw else frame
+                encoder.stdin.write(picture.tobytes())
             if encoder is None:
                 raise BadClip("The video is damaged and could not be read.")
             encoder.stdin.close()
             if encoder.wait() != 0:
-                raise RuntimeError("ffmpeg could not write the annotated clip")
+                raise RuntimeError("ffmpeg could not write the finished clip")
         finally:
             if encoder is not None and encoder.poll() is None:
                 encoder.kill()
