@@ -66,3 +66,28 @@ Each entry: the decision, the reason, and what it costs.
 - **Decision:** leave 0.7 for now. Tune the NMS limit and the confidence on **Split B validation only**, never on this clip.
 - **Reason:** one clip without labels can't show whether a lower limit also removes real boats that are close together. Tuning on a demo clip would only make the demo look better.
 - **Cost:** until then, some boats are counted twice.
+
+## 2026-12-22: The web page is served from the folder on disk
+- **Problem:** after `docker compose up --build -d`, the page was still the old one. Docker's build log shows that build started at 16:01:29. The new web files were saved at 16:01:48, so it packed the old ones. Nothing was rebuilt again until the `--no-cache` build at 16:11:50. We could not make Docker's cache serve an old page in five tries.
+- **Decision:** the gateway reads `web/` straight from the folder, so an old copy inside an image no longer matters.
+- **Cost:** the gateway needs the repo folder next to it. A copy is still baked into the image for use without the folder.
+
+## 2026-12-22: Guesses about MODD's gt.mat, to check when the data arrives
+We have not seen a real file. The brief only says that boxes are in `largeobjects` and `smallobjects`, as x1, y1, x2, y2.
+- **Layout:** one entry per frame, at the top level or inside a struct. The parser stops and describes the file if it finds anything else.
+- **Order:** entry 1 belongs to the first image when names are sorted by number. A different *count* stops the script. A shifted *order* does not: only looking at the 20 pictures can show it.
+- **Pixels counted from 1, last pixel included** (MATLAB's habit). `results/data/summary.json` shows the smallest and largest values. If any are 0, use `--coordinates zero`.
+- **Corners, not x, y, width, height.** The script stops if over 10% of boxes have the second corner before the first.
+- **A frame with no entry means "no obstacle"**, not "not labelled".
+- **Cost:** a wrong guess here would hurt every later number, so nothing is trained before the pictures are checked by eye.
+
+## 2026-12-22: How we score and tune
+- **mAP50** comes from pycocotools, on every row, with confidence 0.001. PyTorch and ONNX models go through the same letterbox, NMS and scoring, so only the model run differs.
+- **NMS limit:** the best mAP50 on Split B validation. **Default confidence:** the best F1 there, which balances missed obstacles against false alarms.
+- **Cost:** F1 treats a miss and a false alarm as equally bad. For a boat a miss is worse, so `tune.py` prints recall and false alarms for every confidence, and we may choose a lower one on purpose.
+- **"Large" and "small"** follow MODD: crossing the water's edge, or fully below it. It is not about size in pixels.
+
+## 2026-12-22: Training settings, before seeing any data
+- YOLO11n, 640 px, 60 epochs, batch 16, AdamW at 0.002, seed 0, no early stop, left-right flip only. The same for A and B.
+- **Reason:** starting values for a small pretrained model. The 2-epoch smoke test checks that a run fits in 1 hour.
+- **Cost:** not tuned yet. Any change must be judged on Split B validation and then used for both.

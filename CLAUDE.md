@@ -26,7 +26,7 @@ If time runs short, cut extras, never the end-to-end product or Split B.
 
 ```
 detector/     shared package: letterbox, ONNX inference, NMS, drawing (used by eval AND service)
-scripts/      prepare_data, make_splits, evaluate, benchmark, find_failures
+scripts/      prepare_data, make_splits, evaluate, tune, benchmark, find_failures, nearest_frames
 training/     Colab notebook with outputs, training logs
 splits/       split_a and split_b lists, committed
 service/      FastAPI model service
@@ -154,10 +154,16 @@ Done when: `docker compose up` works and the parity test passes.
 - 24 Dec: failures, fresh-clone test, README, video, scaling answers, submit by 11 PM.
 
 **Now**
-- Done: repo, ONNX export of the placeholder, all of `detector/` (IoU, letterbox, inference, NMS, drawing), the service with `/health`, `/detect` and `/detect/video`, web page, gateway, `docker compose up`
-- Next step: data scripts and Colab notebook, tested on a tiny fake dataset
-- On Jacob's laptop port 8080 is used by another project, so start with `BOAT_PORT=8090`. Port 8080 was checked on 22 Dec and works when that project is stopped.
+- Done: the whole product; data, split, scoring, tuning, benchmark and failure scripts; Colab notebook; README draft. All tested on fake data only.
+- Next step when the data arrives (in this order):
+  1. `python -m scripts.prepare_data --data data/modd --inspect`, and compare with "Guesses about MODD's gt.mat" in `docs/decisions.md`
+  2. Run it without `--inspect`. Jacob checks the 20 pictures and the contact sheet, and writes down the oddities.
+  3. Jacob fills in and approves `splits/split_b_config.json`. Then `make_splits`, commit, push.
+  4. `training/train.ipynb` on Colab. Upload the zip to Drive in `boat/`. The repo is private, so Colab needs a `GH_TOKEN` secret.
+  5. `tune --apply` BEFORE scoring anything on a test set, so all four rows (baseline too) share one NMS limit. Then the four rows, benchmark, failures, nearest frames.
+- The scripts run in `.venv-train`. ONNX export needs Linux (Colab or `training/export.Dockerfile`).
 - Swapping the model: add the `.onnx` file and change `models/model.json`. No test edits needed.
+- On Jacob's laptop port 8080 is used by another project (FieldOps), so start with `BOAT_PORT=8090`.
 - Blocked: the MODD server (`vision.fe.uni-lj.si`) is down from two networks. Jacob emailed RSKD on 22 Dec. Use only the official `modd_dataset1.0.zip` or a copy RSKD supplies: no MODD2, no Kaggle copies.
 - Tune the NMS limit (0.7 leaves duplicates) and confidence on Split B validation only, never on the sample clip.
 - Placeholder model: stock COCO YOLO11n, for testing the pipeline only, never reported as our trained model. Swap in the Split B model later.
