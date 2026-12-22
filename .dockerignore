@@ -6,6 +6,8 @@
 !web/
 !gateway/
 !samples/
+!scripts/
+!splits/
 !tests/
 !pyproject.toml
 !requirements*.txt
