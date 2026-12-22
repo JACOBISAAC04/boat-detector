@@ -1,0 +1,9 @@
+# Store and check out text as LF: CRLF breaks shell scripts inside Linux containers
+* text=auto eol=lf
+
+# Never touch line endings in binary files
+*.onnx binary
+*.jpg  binary
+*.png  binary
+*.mp4  binary
+*.pdf  binary

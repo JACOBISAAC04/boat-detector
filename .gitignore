@@ -1,0 +1,16 @@
+# Never commit: the dataset, the private brief, training scratch output
+/data/
+/private/
+/runs/
+*.pt
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Local secrets and editor files
+.env
+.vscode/
+.idea/
