@@ -1,0 +1,71 @@
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f3f6f8, #10181f);
+  --card: light-dark(#ffffff, #19242d);
+  --text: light-dark(#14212b, #e6edf2);
+  --muted: light-dark(#546673, #9db0bd);
+  --line: light-dark(#c9d5dd, #344552);
+  --accent: light-dark(#0b6285, #5fb8dc);
+  --error: light-dark(#a3261b, #ff9d92);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0 auto;
+  max-width: 1200px;
+  padding: 20px 16px 48px;
+  background: var(--page);
+  color: var(--text);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+header { margin-bottom: 16px; }
+h1 { margin: 0; font-size: 1.5rem; line-height: 1.2; }
+h2 { margin: 20px 0 4px; font-size: 1.15rem; }
+p { margin: 4px 0; }
+.muted { color: var(--muted); }
+
+.notice, .status, .panel, .drop {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 16px;
+}
+.notice, .status { margin: 0 0 16px; }
+.error { border-color: var(--error); color: var(--error); }
+
+.drop {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 16px;
+  padding: 24px 16px;
+  border: 2px dashed var(--line);
+  text-align: center;
+  cursor: pointer;
+}
+.drop:hover, .drop.over, .drop:focus-within { border-color: var(--accent); }
+.drop strong { color: var(--accent); }
+/* Hidden from sight, but still reachable with the keyboard */
+.drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+
+#result { display: grid; gap: 16px; }
+
+.stage { position: relative; align-self: start; background: #000; border-radius: 8px; overflow: hidden; }
+.stage img, .stage video { display: block; width: 100%; height: auto; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+.panel { min-width: 0; }
+input[type="range"] { width: 100%; height: 32px; accent-color: var(--accent); }
+output, #scores, pre { font-variant-numeric: tabular-nums; }
+
+#scores { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 16px; padding: 0; list-style: none; }
+#scores li { padding: 2px 8px; border: 1px solid var(--line); border-radius: 4px; }
+
+summary { padding: 6px 0; cursor: pointer; }
+pre { max-height: 320px; margin: 4px 0 0; overflow: auto; font-size: 0.8rem; }
+
+@media (min-width: 860px) {
+  #result { grid-template-columns: minmax(0, 1fr) 300px; }
+}
