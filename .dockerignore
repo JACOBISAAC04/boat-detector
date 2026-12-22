@@ -1,0 +1,10 @@
+# Send Docker only what the images need
+*
+!detector/
+!service/
+!models/
+!samples/
+!tests/
+!pyproject.toml
+!requirements*.txt
+**/__pycache__/

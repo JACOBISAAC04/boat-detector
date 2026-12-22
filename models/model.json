@@ -1,0 +1,10 @@
+{
+  "name": "yolo11n-coco",
+  "version": "placeholder-1",
+  "placeholder": true,
+  "note": "Placeholder: the stock COCO model, looking only for its 'boat' class. It has not been trained on our data.",
+  "file": "yolo11n_coco.onnx",
+  "class_ids": [8],
+  "confidence": 0.25,
+  "iou_threshold": 0.7
+}
