@@ -1,21 +1,20 @@
 # CV-1: Obstacle detector for an unmanned boat (RSKD Labs take-home)
 
 Full brief: `private/brief.pdf` (gitignored). Read it once at the start of Phase 0. If this file and the brief disagree, the brief wins.
-Deadline: **Sat 26 Dec 2026, 11:59 PM IST**. Target: submit by 8 PM that day. Late work is not accepted.
+Our deadline: **Thu 24 Dec 2026, 11 PM IST**. Jacob is not free on 25 or 26 Dec. (RSKD's own cutoff is Sat 26 Dec, 11:59 PM IST.)
 
-## How we work: Jacob is learning, not just shipping
+## How we work
 
-A 45-minute review call includes a live change to this code, so Jacob must be able to explain and edit every part.
+A 45-minute review call includes a live change to this code, so Jacob must be able to explain and edit every part. He learns from `private/LEARN.md`.
 
-1. One phase at a time, one small step at a time. Never build a whole phase in one go.
-2. Before each step, say in at most 5 lines: what we are doing, why, and one alternative we rejected.
-3. Code marked **[JACOB]** he writes first. Give him the function signature and a failing test, then hints. Show a solution only if he asks.
-4. For other code, write it, then point out the 2-3 lines that matter most.
-5. End each phase with 3 review-call questions and one small live change. He answers before seeing yours. Correct him plainly.
-6. Be token-efficient: short replies, no recaps, no reprinting whole files.
-7. Jacob makes the commits himself after each working step, with specific messages. Never backdate, squash or invent history.
-8. Append to `docs/decisions.md` as we go: decision, reason, cost. Append to `docs/ai-use.md`: what AI wrote, how it was checked. Both feed the README and video.
-9. Never invent a number. Every number in the README comes from a script whose output is saved in `results/`.
+1. Claude does all the work. No teaching, quizzes or waiting for "next" inside a prompt.
+2. After each working piece, add a section to `private/LEARN.md` for a complete beginner: what we built, why, how it works in simple words, one example with real numbers, the key lines (file and function), what could go wrong, and 2 likely review-call questions with answers. Define every new term.
+3. Keep `docs/decisions.md` (decision, reason, cost) and `docs/ai-use.md` (what Claude wrote, how it was checked) honest and current. Both feed the README and video.
+4. Run the tests before saying something works.
+5. Never invent a number. Every number in the README comes from a script whose output is saved in `results/`.
+6. Jacob makes the commits. End each prompt with exact `git add` / `commit` / `push` commands, one commit per working piece. Never add `private/` or `data/`. Never backdate, squash or invent history.
+7. Final replies under 15 lines: what works, what doesn't, commit commands.
+8. Skip extras the brief doesn't ask for.
 
 ## Scoring (100)
 
@@ -49,12 +48,12 @@ Gitignore: `data/`, `private/`, `runs/`, `*.pt`. Add `.gitattributes` forcing LF
 - **One inference path:** evaluation and the API both call `detector/`. This is how we guarantee "the API gives the same boxes as your evaluation script".
 - **One scoring script:** all four table rows are scored by the same code, not a mix of tools.
 
-## Phase 0: Setup and data (22 Dec)
+## Phase 0: Setup and data (as soon as the data arrives)
 
 - Private GitHub repo. Check `nvidia-smi`; if no usable GPU, train on Colab.
 - Download `modd_dataset1.0.zip` (848 MB) from vision.fe.uni-lj.si/research/modd into `data/`. If the link is dead, email RSKD the same day.
 - Inspect one `gt.mat` by hand before writing a parser. Do not assume shapes; empty and single-box frames often load differently in scipy.
-- **[JACOB]** Parser: merge `largeobjects` and `smallobjects` into one class, convert to YOLO format. Check for 1-based MATLAB coordinates, boxes outside the image, zero-area boxes and frame-to-label misalignment.
+- Parser: merge `largeobjects` and `smallobjects` into one class, convert to YOLO format. Check for 1-based MATLAB coordinates, boxes outside the image, zero-area boxes and frame-to-label misalignment.
 - Draw 20 random frames with boxes. Jacob checks them by eye.
 - Per-sequence table: frames, % empty, box count, large vs small, box-size distribution. Save it.
 - Contact sheet, one frame per sequence. Write down which sequences look like the same place or day.
@@ -62,21 +61,21 @@ Gitignore: `data/`, `private/`, `runs/`, `*.pt`. Add `.gitattributes` forcing LF
 
 Done when: 20 checked images, stats table, oddities noted.
 
-## Phase 1: Splits, scoring, baseline (22-23 Dec)
+## Phase 1: Splits, scoring, baseline (code 23 Dec afternoon, run when the data arrives)
 
 - Take every 4th frame. Both splits use the same sampled pool and similar train/val/test sizes.
 - **Split A:** random frames. **Split B:** whole sequences, about 8 train / 2 val / 2 test.
-- **[JACOB]** Choose Split B sequences using the stats and contact sheet, and write the reason down BEFORE any training. Test sequences must contain obstacles, ideally large and small. If two sequences look like the same scene, keep them on the same side. Never change the split after seeing test scores.
+- Jacob chooses the Split B sequences (a decision, not code) using the stats and contact sheet, and the reason is written down BEFORE any training. Test sequences must contain obstacles, ideally large and small. If two sequences look like the same scene, keep them on the same side. Never change the split after seeing test scores.
 - Test that no Split B sequence appears in two sets.
-- **[JACOB]** IoU function, by hand, with tests. For mAP50, use an established implementation such as pycocotools through our single script.
+- IoU function, by hand, with tests. For mAP50, use an established implementation such as pycocotools through our single script.
 - Score mAP at a very low confidence threshold (0.001). Keep empty frames: they are where false alarms show up.
 - Baseline: pretrained YOLO11n, COCO 'boat' class only, on Split B test. List what it can never find (buoys have no COCO class) and report recall for large and small obstacles separately.
 
 Done when: `scripts/evaluate.py` fills the baseline row and splits are committed.
 
-## Phase 2: Train twice (23 Dec)
+## Phase 2: Train twice (straight after Phase 1)
 
-- Same model, settings, epochs and seed for A and B. Two-epoch smoke test first. Each run under 2 hours.
+- Same model, settings, epochs and seed for A and B. Two-epoch smoke test first. Each run under 1 hour.
 - Choose settings on Split B validation only, then use them for both. Jacob must be able to justify each: image size, epochs, batch, learning rate, augmentation (horizontal flip yes, vertical flip no, and why).
 - On Colab, save checkpoints to Drive. Commit the notebook with outputs, plus logs and curves.
 - Run each test set once, at the end.
@@ -86,17 +85,17 @@ Done when: `scripts/evaluate.py` fills the baseline row and splits are committed
 
 Done when: rows A and B are filled and the gap is explained with evidence.
 
-## Phase 3: Export and `detector/` (23-24 Dec)
+## Phase 3: Export and `detector/` (22 Dec on the placeholder, repeated for the Split B model)
 
 - Export Split B model to ONNX without built-in NMS.
-- **[JACOB]** Letterbox and its inverse (map boxes back to original pixels), with a round-trip test. This is the most likely live-change topic.
+- Letterbox and its inverse (map boxes back to original pixels), with a round-trip test. This is the most likely live-change topic.
 - NMS and drawing in `detector/`.
 - Score the ONNX model with the same script. Expect it to be close to PyTorch; if not, suspect preprocessing (BGR/RGB, scaling, padding).
 - Benchmark on Jacob's laptop CPU: warm up, 200+ frames, median and p95, pre- and post-processing included. Record CPU name and thread count. Also measure with **1 thread**, because scaling question 1 needs CPU-seconds per frame.
 
 Done when: all four table rows are filled.
 
-## Phase 4: Product (24 Dec, simple version running that day)
+## Phase 4: Product (22-23 Dec)
 
 Three services: nginx gateway (one address, http://localhost:8080), model service, web page.
 
@@ -120,12 +119,12 @@ Tests: **parity test** (boxes from `/detect` match the evaluation path on the sa
 
 Done when: `docker compose up` works and the parity test passes.
 
-## Phase 5: Failures and clean-clone test (25 Dec)
+## Phase 5: Failures and clean-clone test (24 Dec)
 
 - `find_failures.py` ranks Split B test misses and false alarms. Jacob picks five different kinds and writes each caption: what happened, cause visible in the image, what he would do. "Needs more data" alone is not a cause.
-- Clone into a new folder, delete old images, run `docker compose up`, test every endpoint. Then repeat in GitHub Codespaces to catch "works on my machine".
+- Clone into a new folder, delete old images, run `docker compose up`, test every endpoint.
 
-## Phase 6: README, video, answers, submit (25-26 Dec)
+## Phase 6: README, video, answers, submit (24 Dec)
 
 - **README, about one page:** run command, example API call, results table (exact columns below, Split B explained first, computer named), one decision and its cost, what still fails, AI use, licences, MODD citation (Kristan et al., IEEE Trans. Cybernetics, 2016).
 
@@ -147,15 +146,16 @@ Done when: `docker compose up` works and the parity test passes.
 
 ## Status (update at the end of every session)
 
-- Current phase: 0 is blocked on the data, so working ahead on 3, then 4
-- Done: repo set up and pushed; Python 3.11 `.venv` with pytest; `iou` signature and five failing tests in place
+**Plan**
+- 22 Dec: IoU, letterbox, ONNX export, `detector/`, `/health` and `/detect`.
+- 23 Dec morning: `/detect/video`, web page, Docker, bad-input tests.
+- 23 Dec afternoon: write the data parser, splits, `evaluate.py`, `benchmark.py`, `find_failures.py` and the Colab notebook. Test them on a tiny fake dataset in MODD's folder layout, so real data only needs a run. Fake numbers never go in `results/` or the README. Recheck the parser against a real `gt.mat`.
+- When the data arrives: drop everything and do data check, splits, baseline, training. The split is still chosen before any training.
+- 24 Dec: failures, fresh-clone test, README, video, scaling answers, submit by 11 PM.
+
+**Now**
+- Done: repo, ONNX export of the placeholder, all of `detector/` (IoU, letterbox, inference, NMS, drawing)
+- Next step: `/health` and `/detect`
 - Blocked: the MODD server (`vision.fe.uni-lj.si`) is down from two networks. Jacob emailed RSKD on 22 Dec. Use only the official `modd_dataset1.0.zip` or a copy RSKD supplies: no MODD2, no Kaggle copies.
-- Order until the data arrives:
-  1. **[JACOB]** `iou` body (not written yet)
-  2. **[JACOB]** letterbox and its inverse
-  3. ONNX export and the rest of `detector/`
-  4. Phase 4 product
-- Placeholder model for steps 3 and 4: stock COCO YOLO11n. Its output is for testing the pipeline only, never reported as our trained model. Swap in the Split B model later.
-- When the data arrives: go back to Phase 0 and do Phases 0-2 in order. The split is still chosen before any training.
-- Next step: letterbox signature and failing round-trip test
-- Open questions: when will RSKD reply with a working link or a copy?
+- Placeholder model: stock COCO YOLO11n, for testing the pipeline only, never reported as our trained model. Swap in the Split B model later.
+- Open questions: when will RSKD reply? If there is no data by 24 Dec, what do we submit?
