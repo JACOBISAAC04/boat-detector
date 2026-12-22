@@ -147,7 +147,15 @@ Done when: `docker compose up` works and the parity test passes.
 
 ## Status (update at the end of every session)
 
-- Current phase: 0
-- Done: repo files created (22 Dec); no NVIDIA GPU, so train on Colab
-- Next step: Jacob's first commit and private GitHub repo, then download MODD
-- Open questions:
+- Current phase: 0 is blocked on the data, so working ahead on 3, then 4
+- Done: repo set up and pushed; Python 3.11 `.venv` with pytest; `iou` signature and five failing tests in place
+- Blocked: the MODD server (`vision.fe.uni-lj.si`) is down from two networks. Jacob emailed RSKD on 22 Dec. Use only the official `modd_dataset1.0.zip` or a copy RSKD supplies: no MODD2, no Kaggle copies.
+- Order until the data arrives:
+  1. **[JACOB]** `iou` body (not written yet)
+  2. **[JACOB]** letterbox and its inverse
+  3. ONNX export and the rest of `detector/`
+  4. Phase 4 product
+- Placeholder model for steps 3 and 4: stock COCO YOLO11n. Its output is for testing the pipeline only, never reported as our trained model. Swap in the Split B model later.
+- When the data arrives: go back to Phase 0 and do Phases 0-2 in order. The split is still chosen before any training.
+- Next step: letterbox signature and failing round-trip test
+- Open questions: when will RSKD reply with a working link or a copy?
