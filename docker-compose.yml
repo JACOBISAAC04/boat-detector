@@ -1,0 +1,37 @@
+# Start everything with: docker compose up --build
+# Then open http://localhost:8080
+name: boat-detector
+
+services:
+  service:
+    build:
+      context: .
+      dockerfile: service/Dockerfile
+    mem_limit: 3g
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://localhost:8000/health', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+      start_interval: 1s
+
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    mem_limit: 256m
+    restart: unless-stopped
+    ports:
+      - "${BOAT_PORT:-8080}:80"  # set BOAT_PORT if 8080 is already in use
+    depends_on:
+      service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+      start_interval: 1s

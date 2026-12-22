@@ -3,6 +3,8 @@
 !detector/
 !service/
 !models/
+!web/
+!gateway/
 !samples/
 !tests/
 !pyproject.toml
