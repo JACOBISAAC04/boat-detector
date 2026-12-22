@@ -12,6 +12,9 @@ let isVideo = false;
 let frameNumber = 0;
 let running = null; // lets a new upload cancel the one before it
 let objectUrl = null;
+let uploaded = null; // the file on show, kept for the annotated download
+let annotated = null; // its annotated copy, once it has been asked for
+let defaultConfidence = null; // the service's own setting, from /health
 
 // ---------- Talking to the service ----------
 
@@ -37,7 +40,7 @@ async function showModel() {
     $("model").textContent = `Model: ${health.model}, version ${health.version}`;
     $("placeholder").textContent = health.note;
     $("placeholder").hidden = !health.placeholder;
-    slider.value = health.confidence;
+    slider.value = defaultConfidence = health.confidence;
   } catch (error) {
     $("model").textContent = error.message;
   }
@@ -95,6 +98,9 @@ async function showResult(body, file, fileIsVideo) {
   result = rest;
   isVideo = fileIsVideo;
   frameNumber = 0;
+  uploaded = file;
+  annotated = null;
+  resetDownloads();
   image.hidden = isVideo;
   video.hidden = !isVideo;
   $("clip").hidden = !isVideo;
@@ -110,7 +116,8 @@ async function showResult(body, file, fileIsVideo) {
   update();
 }
 
-const visible = (boxes) => boxes.filter((box) => box.score >= Number(slider.value));
+const above = (boxes, confidence) => boxes.filter((box) => box.score >= confidence);
+const visible = (boxes) => above(boxes, Number(slider.value));
 const currentBoxes = () => visible(isVideo ? result.frames[frameNumber].boxes : result.boxes);
 
 function showThreshold() {
@@ -142,12 +149,16 @@ function updateFrame() {
   draw(boxes);
 }
 
+/** The service's JSON, keeping only boxes that score at least this much. */
+function resultAbove(confidence) {
+  if (!isVideo) return { ...result, boxes: above(result.boxes, confidence) };
+  const frames = result.frames.map((frame) => ({ ...frame, boxes: above(frame.boxes, confidence) }));
+  return { ...result, frames };
+}
+
 function updateJson() {
   if (!result || !$("details").open) return;
-  const shown = isVideo
-    ? { ...result, frames: result.frames.map((frame) => ({ ...frame, boxes: visible(frame.boxes) })) }
-    : { ...result, boxes: visible(result.boxes) };
-  $("json").textContent = JSON.stringify(shown, null, 2);
+  $("json").textContent = JSON.stringify(resultAbove(Number(slider.value)), null, 2);
 }
 
 function draw(boxes) {
@@ -175,6 +186,82 @@ function draw(boxes) {
     pen.fillStyle = "#000";
     pen.fillText(label, x + 4 * sharpness, labelY + 3 * sharpness);
   }
+}
+
+// ---------- Downloads, always at the service's default confidence ----------
+
+function resetDownloads() {
+  $("save-media").textContent = `Download annotated ${isVideo ? "video" : "image"}`;
+  $("save-media").disabled = false;
+  $("save-error").hidden = true;
+  describeDownloads();
+}
+
+function describeDownloads() {
+  const value = defaultConfidence === null ? "" : ` (${defaultConfidence.toFixed(2)})`;
+  const wait = isVideo ? " The video is processed again first, so it takes about as long as before." : "";
+  $("save-note").textContent =
+    `Downloads use the server's default confidence${value}, not the slider.${wait}`;
+}
+
+function save(url, ending) {
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = uploaded.name.replace(/\.[^.]*$/, "") + ending;
+  link.click();
+}
+
+async function saveMedia() {
+  const button = $("save-media");
+  const { signal } = running; // a new upload cancels this download
+  $("save-error").hidden = true;
+  button.disabled = true;
+  const start = Date.now();
+  const tick = () => {
+    button.textContent = `Preparing… ${Math.round((Date.now() - start) / 1000)} s`;
+  };
+  tick();
+  const timer = setInterval(tick, 1000);
+  try {
+    if (!annotated) {
+      const form = new FormData();
+      form.append("file", uploaded);
+      // No confidence is sent, so the service draws the boxes at its default
+      const path = isVideo ? "detect/video" : "detect";
+      const body = await askService(path, { method: "POST", body: form, signal });
+      const copy = await (await fetch(body.annotated_video ?? body.annotated_image)).blob();
+      if (signal.aborted) return;
+      annotated = copy;
+    }
+    const url = URL.createObjectURL(annotated);
+    save(url, isVideo ? "-annotated.mp4" : "-annotated.jpg");
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    resetDownloads();
+  } catch (error) {
+    if (signal.aborted) return;
+    resetDownloads();
+    $("save-error").textContent = error.message;
+    $("save-error").hidden = false;
+  } finally {
+    clearInterval(timer);
+  }
+}
+
+async function saveJson() {
+  $("save-error").hidden = true;
+  if (defaultConfidence === null) { // /health failed earlier, so ask again
+    await showModel();
+    describeDownloads();
+  }
+  if (defaultConfidence === null) {
+    $("save-error").textContent = "Could not get the server's default confidence. Please try again.";
+    $("save-error").hidden = false;
+    return;
+  }
+  const text = JSON.stringify(resultAbove(defaultConfidence), null, 2);
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  save(url, "-boxes.json");
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 // ---------- Keeping boxes in step with the video ----------
@@ -224,6 +311,8 @@ drop.addEventListener("drop", (event) => {
 });
 
 slider.addEventListener("input", update);
+$("save-media").addEventListener("click", saveMedia);
+$("save-json").addEventListener("click", saveJson);
 $("details").addEventListener("toggle", updateJson);
 new ResizeObserver(() => { if (result) draw(currentBoxes()); }).observe($("stage"));
 

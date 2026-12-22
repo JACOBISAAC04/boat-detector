@@ -63,6 +63,22 @@ output, #scores, pre { font-variant-numeric: tabular-nums; }
 #scores { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 16px; padding: 0; list-style: none; }
 #scores li { padding: 2px 8px; border: 1px solid var(--line); border-radius: 4px; }
 
+.buttons { display: grid; gap: 8px; }
+button {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+button:hover:enabled { background: var(--accent); color: var(--card); }
+button:disabled { opacity: 0.6; cursor: wait; }
+#save-note { margin: 8px 0 12px; font-size: 0.875rem; }
+.save-error { color: var(--error); }
+
 summary { padding: 6px 0; cursor: pointer; }
 pre { max-height: 320px; margin: 4px 0 0; overflow: auto; font-size: 0.8rem; }
 
