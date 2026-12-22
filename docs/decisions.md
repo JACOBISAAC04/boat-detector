@@ -21,3 +21,20 @@ Each entry: the decision, the reason, and what it costs.
 ## 2026-12-22: Write our own preprocessing, NMS and drawing in `detector/`
 - **Reason:** evaluation and the API share one code path, and the service needs neither PyTorch nor Ultralytics.
 - **Cost:** more code to test than using Ultralytics' built-in pipeline. The default confidence (0.25) and NMS limit (0.7) are starting values, not yet tuned on validation data.
+
+## 2026-12-22: Return the annotated image and clip inside the JSON
+- **Reason:** one request gives one complete answer, and the server keeps no result files that would need cleaning up.
+- **Cost:** packing a file as text (base64) makes it about a third bigger, and the whole upload and result sit in memory. That is acceptable for 20-second clips.
+
+## 2026-12-22: One image decoder (Pillow), in `detector/images.py`
+- **Reason:** it rejects damaged files and applies phone rotation. Evaluation will use the same function, so it sees the same pixels as the API.
+- **Cost:** one more dependency. Training with Ultralytics uses OpenCV to read images, so pixels there may differ very slightly.
+
+## 2026-12-22: Model settings live in `models/model.json`
+- **Reason:** swapping the placeholder for our trained model means changing one small file, not code.
+- **Cost:** the file must be kept in step with the `.onnx` file by hand.
+
+## 2026-12-22: Limits on uploads
+- **Decision:** images up to 25 MB and 64 megapixels. Clips up to 200 MB, 20 s (with 0.25 s to spare), 1,250 frames and 4K.
+- **Reason:** the brief sets 20 s. The other limits stop one upload from using all the memory or time.
+- **Cost:** slow-motion clips (120 or 240 frames per second) near 20 s are refused.
