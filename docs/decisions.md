@@ -65,6 +65,7 @@ Each entry: the decision, the reason, and what it costs.
 ## 2026-12-22: Known issue: the 0.7 NMS limit leaves duplicate boxes
 - **Seen:** on `samples/harbour_ships.mp4`, frame 5 (counting from 0) has two boxes on the small boat, with IoU 0.692. That is just under the 0.7 limit, so NMS keeps both. This is with the placeholder model.
 - **Decision:** leave 0.7 for now. Tune the NMS limit and the confidence on **Split B validation only**, never on this clip.
+- **Changed on 2026-12-23:** the limit is now 0.50, see "NMS limit 0.50 and confidence 0.15" below.
 - **Reason:** one clip without labels can't show whether a lower limit also removes real boats that are close together. Tuning on a demo clip would only make the demo look better.
 - **Cost:** until then, some boats are counted twice.
 
@@ -180,8 +181,8 @@ Validation only (kope82, 324 frames, 308 obstacles). From `results/modd2/compare
 - **Used for both splits,** so A and B still differ only in how the frames were divided. Chosen before any test score.
 - **Checked afterwards:** the two sizes were compared at NMS limit 0.70. With the best limit for each, mAP50 is 0.740 at 640 px and 0.747 at 960 px, still close. The 960 px number is from a one-off check on kope82, not saved in `results/`.
 
-## 2026-12-23: NMS limit and default confidence: the options (choice still open)
-640 px Split B model, kope82 only, 308 obstacles in 324 frames. From `results/modd2/tune.json` and `tune_nms_0.50.json`. Nothing is written to `models/model.json` yet.
+## 2026-12-23: NMS limit and default confidence: the options
+640 px Split B model, kope82 only, 308 obstacles in 324 frames. From `results/modd2/tune.json` and `tune_nms_0.50.json`.
 
 | NMS limit | Confidence | Found | Missed | False alarms | Of those, on water |
 |---|---|---|---|---|---|
@@ -195,4 +196,12 @@ Validation only (kope82, 324 frames, 308 obstacles). From `results/modd2/compare
 - **Claude suggests 0.50 and 0.15.** The stricter limit removes repeated boxes and loses one obstacle. Going from 0.25 to 0.15 finds 17 more obstacles for 32 more false alarms, 7 of them on water. Going on to 0.10 finds 3 more for 34 more.
 - **Cost:** about 0.005 mAP50 on validation, more false alarms on screen, and two real obstacles close together are more easily merged into one box.
 - **The NMS limit is shared by all four table rows.** The confidence does not change mAP50, only the counts and the product.
-- **Still to do:** Jacob writes the choice here, before any test score.
+- **Choice:** 0.50 and 0.15, see below.
+
+## 2026-12-23: NMS limit 0.50 and confidence 0.15 (chosen by Jacob)
+- **Reason:** on a boat with no crew, a missed obstacle can mean a collision, while a false alarm costs a slowdown. Compared with the script's pick (0.60 and 0.25), this misses 16 fewer obstacles (93, not 109) for 25 more false alarms (64, not 39), 2 of them on water.
+- **Cost:** about 0.005 validation mAP50 (0.735, not 0.740), and boats close together may merge into one box.
+- **This changes our earlier rule** ("best mAP50, best F1"), on purpose. Chosen on kope82 only, before any test score.
+- **NMS 0.50 is used for all four rows of the results table,** so they are compared the same way. Every script and the API read it from `models/model.json`, where it is now set.
+- **Confidence 0.15 goes into `models/model.json` together with the trained model,** because it was tuned for that model. The placeholder keeps 0.25. It doesn't affect mAP50.
+- **Only for MODD2:** if we switch to MODD v1, both must be tuned again on its validation set.

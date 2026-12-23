@@ -6,5 +6,5 @@
   "file": "yolo11n_coco.onnx",
   "class_ids": [8],
   "confidence": 0.25,
-  "iou_threshold": 0.7
+  "iou_threshold": 0.5
 }
