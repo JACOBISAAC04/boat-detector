@@ -24,9 +24,20 @@ class Frame:
     height: int
     boxes: np.ndarray  # N x 4 corners in pixels
     kinds: list[str]  # "large" or "small" for each box
+    edge: list | None = None  # MODD2 only: the points of the drawn water line
 
     def read(self) -> np.ndarray:
         return decode_image(self.path.read_bytes())
+
+
+def dataset_name(data: Path) -> str:
+    """MODD2 has one label file per frame, in ground_truth/. MODD v1 has one gt.mat per sequence."""
+    return "MODD2" if any(data.glob("*/ground_truth")) else "MODD"
+
+
+def home(place: str, data: Path) -> Path:
+    """The folder for this dataset's splits, results or pictures. MODD2 gets its own, so the two never mix."""
+    return ROOT / place / "modd2" if dataset_name(data) == "MODD2" else ROOT / place
 
 
 def load_frames(data: Path) -> dict[str, Frame]:
@@ -81,8 +92,9 @@ class TorchDetector(Detector):
         self.torch = torch
         if threads:
             torch.set_num_threads(threads)
-        self.model = YOLO(model_path).model.float().fuse().eval()
-        self.size = 640
+        weights = YOLO(model_path)
+        self.model = weights.model.float().fuse().eval()
+        self.size = weights.overrides["imgsz"]  # the size it was trained at
         self.class_ids = class_ids
 
     def run(self, numbers: np.ndarray) -> np.ndarray:

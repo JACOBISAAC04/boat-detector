@@ -144,9 +144,9 @@ def test_both_splits_share_a_pool_and_sizes(splits):
     assert all(frame.index % 4 == 0 for part in splits["split_a"].values() for frame in part)
 
 
-def test_committed_split_b_does_not_leak():
+@pytest.mark.parametrize("folder", [ROOT / "splits" / "split_b", ROOT / "splits" / "modd2" / "split_b"], ids=["MODD", "MODD2"])
+def test_committed_split_b_does_not_leak(folder):
     """Checks the real lists, once they exist."""
-    folder = ROOT / "splits" / "split_b"
     if not folder.exists():
         pytest.skip("the real splits have not been made yet")
     parts = [{line.split("/images/")[0] for line in (folder / f"{part}.txt").read_text().split()} for part in make_splits.PARTS]

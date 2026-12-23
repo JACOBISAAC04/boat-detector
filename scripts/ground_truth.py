@@ -1,11 +1,13 @@
-"""Read MODD's gt.mat files.
+"""Read the label files of MODD (gt.mat) and MODD2 (one .mat per frame).
 
-We had not seen a real gt.mat when this was written. It accepts the likely layouts,
+We had not seen a real MODD gt.mat when this was written. It accepts the likely layouts,
 and stops with a description of the file if it meets anything else, instead of guessing.
+The MODD2 part was written after reading real files and the authors' own MATLAB code.
 """
 
 from pathlib import Path
 
+import cv2
 import numpy as np
 from scipy.io import loadmat
 
@@ -35,6 +37,39 @@ def read_ground_truth(path: Path) -> dict[str, list[np.ndarray]]:
     if len(result["large"]) != len(result["small"]):
         raise UnknownLayout(f"{path}: large and small lists have different lengths.\n{describe(contents)}")
     return result
+
+
+def read_modd2_frame(path: Path, width: int, height: int) -> tuple[np.ndarray, list[str], np.ndarray]:
+    """Return one frame's boxes, "large" or "small" for each, and the water line.
+
+    The boxes are N x 4 corners, still counted from 1. The line is M x 2 points, counted from 0.
+    """
+    contents = {name: value for name, value in loadmat(path).items() if not name.startswith("__")}
+    obstacles, edge = find_field(contents, "obstacles"), find_field(contents, "sea_edge")
+    if obstacles is None or edge is None or edge.ndim != 2 or edge.shape[1] != 2:
+        raise UnknownLayout(f"{path}: expected obstacles and sea_edge.\n{describe(contents)}")
+    boxes = to_boxes(obstacles).copy()
+    boxes[:, 2:] += boxes[:, :2]  # MODD2 stores x, y, width, height
+    edge = edge.astype(float)
+    edge = edge[np.isfinite(edge).all(axis=1)]  # some points are missing (NaN)
+    edge = np.clip(edge, [1, -np.inf], [width, height]) - 1
+    above = above_water(edge, width, height)
+    return boxes, ["large" if touches(box, above) else "small" for box in boxes], edge
+
+
+def above_water(edge: np.ndarray, width: int, height: int) -> np.ndarray:
+    """A picture with 1 for everything above the drawn water line, made the way the authors make it."""
+    line = np.round(edge).astype(np.int32)
+    mask = np.zeros((height, width), np.uint8)
+    cv2.fillPoly(mask, [np.vstack([[0, 0], line, [width - 1, 0]]).astype(np.int32)], 1)
+    cv2.polylines(mask, [line], False, 0)  # the line itself is water
+    return mask
+
+
+def touches(box: np.ndarray, mask: np.ndarray) -> bool:
+    height, width = mask.shape
+    x1, y1, x2, y2 = (np.clip(box.round(), 1, [width, height, width, height]) - 1).astype(int)
+    return bool(mask[y1 : y2 + 1, x1 : x2 + 1].any())
 
 
 def find_field(contents: dict, field: str) -> np.ndarray | None:

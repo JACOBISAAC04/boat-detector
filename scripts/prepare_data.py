@@ -1,11 +1,14 @@
-"""Turn MODD into YOLO labels, and show us what the data looks like.
+"""Turn MODD or MODD2 into YOLO labels, and show us what the data looks like.
 
-    python -m scripts.prepare_data --data data/modd --inspect   # only describe one gt.mat
+    python -m scripts.prepare_data --data data/modd --inspect   # only describe one label file
     python -m scripts.prepare_data --data data/modd
+    python -m scripts.prepare_data --data data/modd2            # after scripts.fetch_modd2
+
+It sees which dataset it is from the folders.
 
 Labels go beside the images (<sequence>/labels/), where Ultralytics looks for them.
-Numbers go to results/data. Pictures go to data/checks, which git ignores, because we
-have not confirmed that MODD frames may be shared.
+Numbers go to results/data (MODD2: results/modd2/data). Pictures go to data/checks (MODD2:
+data/checks/modd2), which git ignores, because we have not confirmed that frames may be shared.
 """
 
 import argparse
@@ -19,17 +22,20 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from scripts.common import ROOT, Frame, draw_rectangles, load_frames, safe_output, save_image, save_json, sheet
-from scripts.ground_truth import UnknownLayout, describe, loadmat, read_ground_truth
+from scripts.common import (
+    Frame, dataset_name, draw_rectangles, home, load_frames, safe_output, save_image, save_json, sheet,
+)
+from scripts.ground_truth import UnknownLayout, describe, loadmat, read_ground_truth, read_modd2_frame
 
 IMAGE_TYPES = {".jpg", ".jpeg", ".png", ".bmp"}
 COLOURS = {"large": (0, 200, 0), "small": (0, 140, 255)}  # green, orange
 
 
 def find_sequences(data: Path) -> list[Path]:
-    folders = [file.parent for file in data.rglob("gt.mat") if (file.parent / "images").is_dir()]
+    labels = data.glob("*/ground_truth") if dataset_name(data) == "MODD2" else data.rglob("gt.mat")
+    folders = [found.parent for found in labels if (found.parent / "images").is_dir()]
     if not folders:
-        raise SystemExit(f"No folders with both gt.mat and images/ under {data}")
+        raise SystemExit(f"No folders with both images/ and gt.mat (MODD) or ground_truth/ (MODD2) under {data}")
     return sorted(folders, key=lambda folder: natural(folder.relative_to(data).as_posix()))
 
 
@@ -76,29 +82,57 @@ def yolo_lines(boxes: np.ndarray, width: int, height: int) -> str:
     return "\n".join(lines) + ("\n" if lines else "")
 
 
-def prepare_sequence(folder: Path, data: Path, matlab: bool) -> tuple[list[dict], list[dict], list[np.ndarray]]:
-    truth = read_ground_truth(folder / "gt.mat")
-    images = sorted((f for f in (folder / "images").iterdir() if f.suffix.lower() in IMAGE_TYPES), key=lambda f: natural(f.name))
+def list_images(folder: Path) -> list[Path]:
+    return sorted((f for f in (folder / "images").iterdir() if f.suffix.lower() in IMAGE_TYPES), key=lambda f: natural(f.name))
+
+
+def size_of(image: Path) -> tuple[int, int]:
+    with Image.open(image) as opened:
+        return opened.size
+
+
+def read_modd(folder: Path) -> list[tuple]:
+    """MODD v1: entry 1 of gt.mat belongs to the first image, and so on."""
+    truth, images = read_ground_truth(folder / "gt.mat"), list_images(folder)
     if len(images) != len(truth["large"]):
         raise UnknownLayout(
             f"{folder}: {len(images)} images but {len(truth['large'])} label entries. "
             "Find out which frames the labels belong to before going on."
         )
+    return [
+        (image, index, np.concatenate([large, small]), ["large"] * len(large) + ["small"] * len(small), None)
+        for index, (image, large, small) in enumerate(zip(images, truth["large"], truth["small"]))
+    ]
 
+
+def read_modd2(folder: Path) -> list[tuple]:
+    """MODD2: image and label share a name, such as 00004500L. Folders are named kope67-00-<first>-<last>."""
+    images = list_images(folder)
+    labels = {file.stem for file in (folder / "ground_truth").glob("*.mat")}
+    unmatched = labels ^ {image.stem for image in images}
+    if unmatched:
+        raise UnknownLayout(f"{folder}: {len(unmatched)} frames without a picture or a label, such as {min(unmatched)}")
+    first = int(folder.name.split("-")[2])
+    return [
+        (image, int(image.stem.rstrip("L")) - first, *read_modd2_frame(folder / "ground_truth" / f"{image.stem}.mat", *size_of(image)))
+        for image in images
+    ]
+
+
+def prepare_sequence(folder: Path, data: Path, matlab: bool) -> tuple[list[dict], list[dict], list[np.ndarray]]:
+    read = read_modd2 if dataset_name(data) == "MODD2" else read_modd
     sequence = folder.relative_to(data).as_posix()
     labels = folder / "labels"
     labels.mkdir(exist_ok=True)
     records, problems, raw_boxes = [], [], []
-    for index, image in enumerate(images):
-        with Image.open(image) as opened:
-            width, height = opened.size
-        raw = np.concatenate([truth["large"][index], truth["small"][index]])
-        kinds = ["large"] * len(truth["large"][index]) + ["small"] * len(truth["small"][index])
+    for image, index, raw, kinds, edge in read(folder):
+        width, height = size_of(image)
         boxes, kinds, found = clean_boxes(raw, kinds, width, height, matlab)
         (labels / f"{image.stem}.txt").write_text(yolo_lines(boxes, width, height), newline="\n")
 
         name = image.relative_to(data).as_posix()
-        records.append(dict(id=name, sequence=sequence, index=index, width=width, height=height, boxes=boxes.tolist(), kinds=kinds))
+        records.append(dict(id=name, sequence=sequence, index=index, width=width, height=height, boxes=boxes.tolist(), kinds=kinds,
+                            edge=None if edge is None else edge.round(1).tolist()))
         problems += [dict(frame=name, problem=problem, raw_box=box) for problem, box in found]
         raw_boxes.append(raw)
     return records, problems, raw_boxes
@@ -121,6 +155,7 @@ def stats_row(name: str, frames: list[Frame]) -> dict:
         "sequence": name, "frames": len(frames), "empty_percent": round(100 * empty / len(frames), 1),
         "boxes": len(boxes), "large": kinds["large"], "small": kinds["small"],
         "size_p10_px": p10, "size_median_px": median, "size_p90_px": p90,
+        "under_5x5_px": int((sizes < 5).sum()),
     }
 
 
@@ -149,20 +184,21 @@ def coordinate_clues(raw: np.ndarray, frames: list[Frame]) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--data", type=Path, required=True, help="folder that holds the MODD sequences")
-    parser.add_argument("--results", type=Path, default=ROOT / "results" / "data")
-    parser.add_argument("--checks", type=Path, default=ROOT / "data" / "checks")
+    parser.add_argument("--data", type=Path, required=True, help="folder that holds the sequences")
+    parser.add_argument("--results", type=Path, help="folder for tables")
+    parser.add_argument("--checks", type=Path, help="folder for pictures")
     parser.add_argument("--coordinates", choices=["matlab", "zero"], default="matlab", help="count pixels from 1 or from 0")
-    parser.add_argument("--inspect", action="store_true", help="describe the first gt.mat and stop")
+    parser.add_argument("--inspect", action="store_true", help="describe the first label file and stop")
     parser.add_argument("--no-pictures", action="store_true", help="labels only (for Colab)")
     args = parser.parse_args()
 
     sequences = find_sequences(args.data)
     if args.inspect:
-        file = sequences[0] / "gt.mat"
+        file = min(sequences[0].glob("ground_truth/*.mat"), default=sequences[0] / "gt.mat")
         print(describe({k: v for k, v in loadmat(file).items() if not k.startswith("__")}, str(file)))
         return
-    results, checks = safe_output(args.results, args.data), safe_output(args.checks, args.data)
+    results = safe_output(args.results or home("results", args.data) / "data", args.data)
+    checks = safe_output(args.checks or home("data/checks", args.data), args.data)
 
     records, problems, raw = [], [], []
     for folder in sequences:
@@ -182,7 +218,7 @@ def main() -> None:
     save_table(results / "problems.csv", problems or [dict(frame="", problem="none found", raw_box="")])
     counts = Counter(problem["problem"] for problem in problems)
     save_json(results / "summary.json", {
-        "sequences": len(sequences), "frames": len(frames), "coordinates_read_as": args.coordinates,
+        "dataset": dataset_name(args.data), "sequences": len(sequences), "frames": len(frames), "coordinates_read_as": args.coordinates,
         "problems": dict(counts), "raw_coordinates": coordinate_clues(clues_raw, frames),
     })
     for row in table:
