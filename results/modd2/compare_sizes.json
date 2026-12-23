@@ -1,0 +1,767 @@
+{
+  "dataset": "MODD2",
+  "split": "split_b",
+  "part": "val",
+  "frames": 324,
+  "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+  "nms_iou": 0.7,
+  "note": "size groups are measured at 640 px for every model",
+  "models": [
+    {
+      "model": "boat_modd2_split_b_640.onnx",
+      "input_size": 640,
+      "map50": 0.7194408630709166,
+      "map50_per_sequence": {
+        "kope82-00-00011177-00011797": 0.7338467062844275,
+        "kope82-00-00012030-00012700": 0.7021650061154902
+      },
+      "at_confidence": {
+        "confidence": 0.25,
+        "recall": 0.6493506493506493,
+        "recall_large": 0.6317991631799164,
+        "recall_small": 0.7101449275362319,
+        "by_size_at_input": {
+          "input_size": 640,
+          "groups": {
+            "under 8 px": {
+              "obstacles": 99,
+              "found": 57,
+              "recall": 0.5757575757575758
+            },
+            "8-16 px": {
+              "obstacles": 84,
+              "found": 25,
+              "recall": 0.2976190476190476
+            },
+            "16-32 px": {
+              "obstacles": 84,
+              "found": 77,
+              "recall": 0.9166666666666666
+            },
+            "over 32 px": {
+              "obstacles": 41,
+              "found": 41,
+              "recall": 1.0
+            }
+          }
+        },
+        "precision": 0.7782101167315175,
+        "obstacles": 308,
+        "large": 239,
+        "small": 69,
+        "found": 200,
+        "false_alarms": 57,
+        "false_alarms_above_water": 39,
+        "false_alarms_on_water": 18,
+        "false_alarms_per_frame": 0.17592592592592593
+      },
+      "at_other_confidences": [
+        {
+          "confidence": 0.1,
+          "recall": 0.7272727272727273,
+          "recall_large": 0.7071129707112971,
+          "recall_small": 0.7971014492753623,
+          "by_size_at_input": {
+            "input_size": 640,
+            "groups": {
+              "under 8 px": {
+                "obstacles": 99,
+                "found": 64,
+                "recall": 0.6464646464646465
+              },
+              "8-16 px": {
+                "obstacles": 84,
+                "found": 39,
+                "recall": 0.4642857142857143
+              },
+              "16-32 px": {
+                "obstacles": 84,
+                "found": 80,
+                "recall": 0.9523809523809523
+              },
+              "over 32 px": {
+                "obstacles": 41,
+                "found": 41,
+                "recall": 1.0
+              }
+            }
+          },
+          "precision": 0.5788113695090439,
+          "obstacles": 308,
+          "large": 239,
+          "small": 69,
+          "found": 224,
+          "false_alarms": 163,
+          "false_alarms_above_water": 122,
+          "false_alarms_on_water": 41,
+          "false_alarms_per_frame": 0.5030864197530864
+        },
+        {
+          "confidence": 0.15,
+          "recall": 0.7012987012987013,
+          "recall_large": 0.6820083682008368,
+          "recall_small": 0.7681159420289855,
+          "by_size_at_input": {
+            "input_size": 640,
+            "groups": {
+              "under 8 px": {
+                "obstacles": 99,
+                "found": 62,
+                "recall": 0.6262626262626263
+              },
+              "8-16 px": {
+                "obstacles": 84,
+                "found": 34,
+                "recall": 0.40476190476190477
+              },
+              "16-32 px": {
+                "obstacles": 84,
+                "found": 79,
+                "recall": 0.9404761904761905
+              },
+              "over 32 px": {
+                "obstacles": 41,
+                "found": 41,
+                "recall": 1.0
+              }
+            }
+          },
+          "precision": 0.6646153846153846,
+          "obstacles": 308,
+          "large": 239,
+          "small": 69,
+          "found": 216,
+          "false_alarms": 109,
+          "false_alarms_above_water": 80,
+          "false_alarms_on_water": 29,
+          "false_alarms_per_frame": 0.33641975308641975
+        },
+        {
+          "confidence": 0.2,
+          "recall": 0.672077922077922,
+          "recall_large": 0.6610878661087866,
+          "recall_small": 0.7101449275362319,
+          "by_size_at_input": {
+            "input_size": 640,
+            "groups": {
+              "under 8 px": {
+                "obstacles": 99,
+                "found": 61,
+                "recall": 0.6161616161616161
+              },
+              "8-16 px": {
+                "obstacles": 84,
+                "found": 28,
+                "recall": 0.3333333333333333
+              },
+              "16-32 px": {
+                "obstacles": 84,
+                "found": 77,
+                "recall": 0.9166666666666666
+              },
+              "over 32 px": {
+                "obstacles": 41,
+                "found": 41,
+                "recall": 1.0
+              }
+            }
+          },
+          "precision": 0.708904109589041,
+          "obstacles": 308,
+          "large": 239,
+          "small": 69,
+          "found": 207,
+          "false_alarms": 85,
+          "false_alarms_above_water": 62,
+          "false_alarms_on_water": 23,
+          "false_alarms_per_frame": 0.2623456790123457
+        },
+        {
+          "confidence": 0.25,
+          "recall": 0.6493506493506493,
+          "recall_large": 0.6317991631799164,
+          "recall_small": 0.7101449275362319,
+          "by_size_at_input": {
+            "input_size": 640,
+            "groups": {
+              "under 8 px": {
+                "obstacles": 99,
+                "found": 57,
+                "recall": 0.5757575757575758
+              },
+              "8-16 px": {
+                "obstacles": 84,
+                "found": 25,
+                "recall": 0.2976190476190476
+              },
+              "16-32 px": {
+                "obstacles": 84,
+                "found": 77,
+                "recall": 0.9166666666666666
+              },
+              "over 32 px": {
+                "obstacles": 41,
+                "found": 41,
+                "recall": 1.0
+              }
+            }
+          },
+          "precision": 0.7782101167315175,
+          "obstacles": 308,
+          "large": 239,
+          "small": 69,
+          "found": 200,
+          "false_alarms": 57,
+          "false_alarms_above_water": 39,
+          "false_alarms_on_water": 18,
+          "false_alarms_per_frame": 0.17592592592592593
+        },
+        {
+          "confidence": 0.3,
+          "recall": 0.6266233766233766,
+          "recall_large": 0.6108786610878661,
+          "recall_small": 0.6811594202898551,
+          "by_size_at_input": {
+            "input_size": 640,
+            "groups": {
+              "under 8 px": {
+                "obstacles": 99,
+                "found": 54,
+                "recall": 0.5454545454545454
+              },
+              "8-16 px": {
+                "obstacles": 84,
+                "found": 22,
+                "recall": 0.2619047619047619
+              },
+              "16-32 px": {
+                "obstacles": 84,
+                "found": 76,
+                "recall": 0.9047619047619048
+              },
+              "over 32 px": {
+                "obstacles": 41,
+                "found": 41,
+                "recall": 1.0
+              }
+            }
+          },
+          "precision": 0.8212765957446808,
+          "obstacles": 308,
+          "large": 239,
+          "small": 69,
+          "found": 193,
+          "false_alarms": 42,
+          "false_alarms_above_water": 26,
+          "false_alarms_on_water": 16,
+          "false_alarms_per_frame": 0.12962962962962962
+        },
+        {
+          "confidence": 0.4,
+          "recall": 0.564935064935065,
+          "recall_large": 0.5439330543933054,
+          "recall_small": 0.6376811594202898,
+          "by_size_at_input": {
+            "input_size": 640,
+            "groups": {
+              "under 8 px": {
+                "obstacles": 99,
+                "found": 44,
+                "recall": 0.4444444444444444
+              },
+              "8-16 px": {
+                "obstacles": 84,
+                "found": 16,
+                "recall": 0.19047619047619047
+              },
+              "16-32 px": {
+                "obstacles": 84,
+                "found": 73,
+                "recall": 0.8690476190476191
+              },
+              "over 32 px": {
+                "obstacles": 41,
+                "found": 41,
+                "recall": 1.0
+              }
+            }
+          },
+          "precision": 0.8656716417910447,
+          "obstacles": 308,
+          "large": 239,
+          "small": 69,
+          "found": 174,
+          "false_alarms": 27,
+          "false_alarms_above_water": 18,
+          "false_alarms_on_water": 9,
+          "false_alarms_per_frame": 0.08333333333333333
+        },
+        {
+          "confidence": 0.5,
+          "recall": 0.4805194805194805,
+          "recall_large": 0.4560669456066946,
+          "recall_small": 0.5652173913043478,
+          "by_size_at_input": {
+            "input_size": 640,
+            "groups": {
+              "under 8 px": {
+                "obstacles": 99,
+                "found": 28,
+                "recall": 0.2828282828282828
+              },
+              "8-16 px": {
+                "obstacles": 84,
+                "found": 10,
+                "recall": 0.11904761904761904
+              },
+              "16-32 px": {
+                "obstacles": 84,
+                "found": 69,
+                "recall": 0.8214285714285714
+              },
+              "over 32 px": {
+                "obstacles": 41,
+                "found": 41,
+                "recall": 1.0
+              }
+            }
+          },
+          "precision": 0.9024390243902439,
+          "obstacles": 308,
+          "large": 239,
+          "small": 69,
+          "found": 148,
+          "false_alarms": 16,
+          "false_alarms_above_water": 11,
+          "false_alarms_on_water": 5,
+          "false_alarms_per_frame": 0.04938271604938271
+        }
+      ],
+      "ms_per_frame": 27.649100171402097,
+      "ms_per_frame_1_thread": 85.28409991413355,
+      "cpu_seconds_per_frame_1_thread": 0.08375,
+      "timing_rounds": [
+        {
+          "threads": "default",
+          "runs": 25,
+          "median_ms": 25.79159988090396,
+          "p95_ms": 30.132880015298724,
+          "cpu_seconds_per_frame": 0.369375
+        },
+        {
+          "threads": "default",
+          "runs": 25,
+          "median_ms": 27.649100171402097,
+          "p95_ms": 31.522019999101754,
+          "cpu_seconds_per_frame": 0.386875
+        },
+        {
+          "threads": "default",
+          "runs": 25,
+          "median_ms": 36.83470003306866,
+          "p95_ms": 43.22146000340581,
+          "cpu_seconds_per_frame": 0.516875
+        },
+        {
+          "threads": 1,
+          "runs": 25,
+          "median_ms": 85.28409991413355,
+          "p95_ms": 91.29042006097734,
+          "cpu_seconds_per_frame": 0.08375
+        },
+        {
+          "threads": 1,
+          "runs": 25,
+          "median_ms": 79.68309987336397,
+          "p95_ms": 84.35520017519592,
+          "cpu_seconds_per_frame": 0.07875
+        },
+        {
+          "threads": 1,
+          "runs": 25,
+          "median_ms": 93.89379993081093,
+          "p95_ms": 98.57033989392221,
+          "cpu_seconds_per_frame": 0.0925
+        }
+      ]
+    },
+    {
+      "model": "boat_modd2_split_b_960.onnx",
+      "input_size": 960,
+      "map50": 0.7218832909316729,
+      "map50_per_sequence": {
+        "kope82-00-00011177-00011797": 0.7334767492747658,
+        "kope82-00-00012030-00012700": 0.7012647372559545
+      },
+      "at_confidence": {
+        "confidence": 0.25,
+        "recall": 0.5681818181818182,
+        "recall_large": 0.5648535564853556,
+        "recall_small": 0.5797101449275363,
+        "by_size_at_input": {
+          "input_size": 640,
+          "groups": {
+            "under 8 px": {
+              "obstacles": 99,
+              "found": 45,
+              "recall": 0.45454545454545453
+            },
+            "8-16 px": {
+              "obstacles": 84,
+              "found": 21,
+              "recall": 0.25
+            },
+            "16-32 px": {
+              "obstacles": 84,
+              "found": 68,
+              "recall": 0.8095238095238095
+            },
+            "over 32 px": {
+              "obstacles": 41,
+              "found": 41,
+              "recall": 1.0
+            }
+          }
+        },
+        "precision": 0.8620689655172413,
+        "obstacles": 308,
+        "large": 239,
+        "small": 69,
+        "found": 175,
+        "false_alarms": 28,
+        "false_alarms_above_water": 18,
+        "false_alarms_on_water": 10,
+        "false_alarms_per_frame": 0.08641975308641975
+      },
+      "at_other_confidences": [
+        {
+          "confidence": 0.1,
+          "recall": 0.6753246753246753,
+          "recall_large": 0.6443514644351465,
+          "recall_small": 0.782608695652174,
+          "by_size_at_input": {
+            "input_size": 640,
+            "groups": {
+              "under 8 px": {
+                "obstacles": 99,
+                "found": 53,
+                "recall": 0.5353535353535354
+              },
+              "8-16 px": {
+                "obstacles": 84,
+                "found": 37,
+                "recall": 0.44047619047619047
+              },
+              "16-32 px": {
+                "obstacles": 84,
+                "found": 77,
+                "recall": 0.9166666666666666
+              },
+              "over 32 px": {
+                "obstacles": 41,
+                "found": 41,
+                "recall": 1.0
+              }
+            }
+          },
+          "precision": 0.7482014388489209,
+          "obstacles": 308,
+          "large": 239,
+          "small": 69,
+          "found": 208,
+          "false_alarms": 70,
+          "false_alarms_above_water": 48,
+          "false_alarms_on_water": 22,
+          "false_alarms_per_frame": 0.21604938271604937
+        },
+        {
+          "confidence": 0.15,
+          "recall": 0.6363636363636364,
+          "recall_large": 0.6234309623430963,
+          "recall_small": 0.6811594202898551,
+          "by_size_at_input": {
+            "input_size": 640,
+            "groups": {
+              "under 8 px": {
+                "obstacles": 99,
+                "found": 50,
+                "recall": 0.5050505050505051
+              },
+              "8-16 px": {
+                "obstacles": 84,
+                "found": 32,
+                "recall": 0.38095238095238093
+              },
+              "16-32 px": {
+                "obstacles": 84,
+                "found": 73,
+                "recall": 0.8690476190476191
+              },
+              "over 32 px": {
+                "obstacles": 41,
+                "found": 41,
+                "recall": 1.0
+              }
+            }
+          },
+          "precision": 0.8132780082987552,
+          "obstacles": 308,
+          "large": 239,
+          "small": 69,
+          "found": 196,
+          "false_alarms": 45,
+          "false_alarms_above_water": 30,
+          "false_alarms_on_water": 15,
+          "false_alarms_per_frame": 0.1388888888888889
+        },
+        {
+          "confidence": 0.2,
+          "recall": 0.6038961038961039,
+          "recall_large": 0.5941422594142259,
+          "recall_small": 0.6376811594202898,
+          "by_size_at_input": {
+            "input_size": 640,
+            "groups": {
+              "under 8 px": {
+                "obstacles": 99,
+                "found": 46,
+                "recall": 0.46464646464646464
+              },
+              "8-16 px": {
+                "obstacles": 84,
+                "found": 28,
+                "recall": 0.3333333333333333
+              },
+              "16-32 px": {
+                "obstacles": 84,
+                "found": 71,
+                "recall": 0.8452380952380952
+              },
+              "over 32 px": {
+                "obstacles": 41,
+                "found": 41,
+                "recall": 1.0
+              }
+            }
+          },
+          "precision": 0.8266666666666667,
+          "obstacles": 308,
+          "large": 239,
+          "small": 69,
+          "found": 186,
+          "false_alarms": 39,
+          "false_alarms_above_water": 25,
+          "false_alarms_on_water": 14,
+          "false_alarms_per_frame": 0.12037037037037036
+        },
+        {
+          "confidence": 0.25,
+          "recall": 0.5681818181818182,
+          "recall_large": 0.5648535564853556,
+          "recall_small": 0.5797101449275363,
+          "by_size_at_input": {
+            "input_size": 640,
+            "groups": {
+              "under 8 px": {
+                "obstacles": 99,
+                "found": 45,
+                "recall": 0.45454545454545453
+              },
+              "8-16 px": {
+                "obstacles": 84,
+                "found": 21,
+                "recall": 0.25
+              },
+              "16-32 px": {
+                "obstacles": 84,
+                "found": 68,
+                "recall": 0.8095238095238095
+              },
+              "over 32 px": {
+                "obstacles": 41,
+                "found": 41,
+                "recall": 1.0
+              }
+            }
+          },
+          "precision": 0.8620689655172413,
+          "obstacles": 308,
+          "large": 239,
+          "small": 69,
+          "found": 175,
+          "false_alarms": 28,
+          "false_alarms_above_water": 18,
+          "false_alarms_on_water": 10,
+          "false_alarms_per_frame": 0.08641975308641975
+        },
+        {
+          "confidence": 0.3,
+          "recall": 0.5422077922077922,
+          "recall_large": 0.5397489539748954,
+          "recall_small": 0.5507246376811594,
+          "by_size_at_input": {
+            "input_size": 640,
+            "groups": {
+              "under 8 px": {
+                "obstacles": 99,
+                "found": 42,
+                "recall": 0.42424242424242425
+              },
+              "8-16 px": {
+                "obstacles": 84,
+                "found": 17,
+                "recall": 0.20238095238095238
+              },
+              "16-32 px": {
+                "obstacles": 84,
+                "found": 67,
+                "recall": 0.7976190476190477
+              },
+              "over 32 px": {
+                "obstacles": 41,
+                "found": 41,
+                "recall": 1.0
+              }
+            }
+          },
+          "precision": 0.8743455497382199,
+          "obstacles": 308,
+          "large": 239,
+          "small": 69,
+          "found": 167,
+          "false_alarms": 24,
+          "false_alarms_above_water": 16,
+          "false_alarms_on_water": 8,
+          "false_alarms_per_frame": 0.07407407407407407
+        },
+        {
+          "confidence": 0.4,
+          "recall": 0.4902597402597403,
+          "recall_large": 0.502092050209205,
+          "recall_small": 0.4492753623188406,
+          "by_size_at_input": {
+            "input_size": 640,
+            "groups": {
+              "under 8 px": {
+                "obstacles": 99,
+                "found": 37,
+                "recall": 0.37373737373737376
+              },
+              "8-16 px": {
+                "obstacles": 84,
+                "found": 14,
+                "recall": 0.16666666666666666
+              },
+              "16-32 px": {
+                "obstacles": 84,
+                "found": 60,
+                "recall": 0.7142857142857143
+              },
+              "over 32 px": {
+                "obstacles": 41,
+                "found": 40,
+                "recall": 0.975609756097561
+              }
+            }
+          },
+          "precision": 0.9096385542168675,
+          "obstacles": 308,
+          "large": 239,
+          "small": 69,
+          "found": 151,
+          "false_alarms": 15,
+          "false_alarms_above_water": 10,
+          "false_alarms_on_water": 5,
+          "false_alarms_per_frame": 0.046296296296296294
+        },
+        {
+          "confidence": 0.5,
+          "recall": 0.4512987012987013,
+          "recall_large": 0.4769874476987448,
+          "recall_small": 0.36231884057971014,
+          "by_size_at_input": {
+            "input_size": 640,
+            "groups": {
+              "under 8 px": {
+                "obstacles": 99,
+                "found": 36,
+                "recall": 0.36363636363636365
+              },
+              "8-16 px": {
+                "obstacles": 84,
+                "found": 7,
+                "recall": 0.08333333333333333
+              },
+              "16-32 px": {
+                "obstacles": 84,
+                "found": 57,
+                "recall": 0.6785714285714286
+              },
+              "over 32 px": {
+                "obstacles": 41,
+                "found": 39,
+                "recall": 0.9512195121951219
+              }
+            }
+          },
+          "precision": 0.9455782312925171,
+          "obstacles": 308,
+          "large": 239,
+          "small": 69,
+          "found": 139,
+          "false_alarms": 8,
+          "false_alarms_above_water": 7,
+          "false_alarms_on_water": 1,
+          "false_alarms_per_frame": 0.024691358024691357
+        }
+      ],
+      "ms_per_frame": 61.85020017437637,
+      "ms_per_frame_1_thread": 203.21579999290407,
+      "cpu_seconds_per_frame_1_thread": 0.205,
+      "timing_rounds": [
+        {
+          "threads": "default",
+          "runs": 25,
+          "median_ms": 60.269600013270974,
+          "p95_ms": 66.89503993839025,
+          "cpu_seconds_per_frame": 0.851875
+        },
+        {
+          "threads": "default",
+          "runs": 25,
+          "median_ms": 61.85020017437637,
+          "p95_ms": 76.45175997167826,
+          "cpu_seconds_per_frame": 0.904375
+        },
+        {
+          "threads": "default",
+          "runs": 25,
+          "median_ms": 80.92809980735183,
+          "p95_ms": 103.09174004942179,
+          "cpu_seconds_per_frame": 1.17375
+        },
+        {
+          "threads": 1,
+          "runs": 25,
+          "median_ms": 203.21579999290407,
+          "p95_ms": 221.446319995448,
+          "cpu_seconds_per_frame": 0.2025
+        },
+        {
+          "threads": 1,
+          "runs": 25,
+          "median_ms": 200.50869998522103,
+          "p95_ms": 268.8358800951391,
+          "cpu_seconds_per_frame": 0.208125
+        },
+        {
+          "threads": 1,
+          "runs": 25,
+          "median_ms": 208.72130012139678,
+          "p95_ms": 218.03107992745936,
+          "cpu_seconds_per_frame": 0.205
+        }
+      ]
+    }
+  ]
+}
