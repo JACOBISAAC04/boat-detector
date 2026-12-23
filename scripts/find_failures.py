@@ -13,10 +13,10 @@ import numpy as np
 
 from detector.boxes import iou, iou_with_all
 from scripts.common import (
-    ROOT, Frame, draw_rectangles, load_detector, load_frames, load_split, model_settings, safe_output, save_image, save_json,
+    Frame, dataset_name, draw_rectangles, home, load_detector, load_frames, load_split, model_settings, safe_output, save_image, save_json,
 )
 from scripts.evaluate import LOWEST_CONFIDENCE
-from scripts.scoring import MATCH_IOU, match
+from scripts.scoring import MATCH_IOU, match, mostly_above_water
 
 GREEN, ORANGE, RED = (0, 200, 0), (0, 140, 255), (0, 0, 255)
 NEARBY_FRAMES = 40  # the same miss a second later is not a new failure
@@ -43,6 +43,8 @@ def find(frame: Frame, boxes: np.ndarray, scores: np.ndarray, confidence: float)
     for box, score in zip(boxes[shown][found == -1], scores[shown][found == -1]):
         overlap = iou_with_all(box, frame.boxes).max() if len(frame.boxes) else 0
         hint = f"overlaps a real obstacle by {overlap:.2f}" if overlap > 0.1 else "no labelled obstacle here"
+        if mostly_above_water(box[None], frame)[0]:
+            hint += ", mostly above the water line: maybe a moored boat without a label"
         width, height = box[2:] - box[:2]
         failures.append(dict(type="false_alarm", kind="", box=box.tolist(), hint=hint, rank=float(score), size=f"{width:.0f}x{height:.0f} px"))
     return [dict(frame=frame.id, sequence=frame.sequence, index=frame.index, **failure) for failure in failures]
@@ -68,14 +70,15 @@ def drop_repeats(failures: list[dict], limit: int) -> list[dict]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data", type=Path, required=True)
-    parser.add_argument("--splits", type=Path, default=ROOT / "splits")
+    parser.add_argument("--splits", type=Path)
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--class-id", type=int, default=0)
     parser.add_argument("--limit", type=int, default=15, help="how many of each type")
-    parser.add_argument("--out", type=Path, default=ROOT / "data" / "failures")
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    args.splits = args.splits or home("splits", args.data)
 
-    out = safe_output(args.out, args.data)
+    out = safe_output(args.out or home("data/failures", args.data), args.data)
     settings = model_settings()
     frames = load_split(args.splits / "split_b" / "test.txt", load_frames(args.data))
     detector = load_detector(args.model, args.class_id)
@@ -101,6 +104,7 @@ def main() -> None:
             chosen.append(failure)
             print(f"{failure['picture']}  {failure['frame']}  {failure['kind']} {failure['size']}: {failure['hint']}")
     save_json(out / "failures.json", {
+        "dataset": dataset_name(args.data),
         "confidence": settings["confidence"], "misses": sum(f["type"] == "miss" for f in failures),
         "false_alarms": sum(f["type"] == "false_alarm" for f in failures), "listed": chosen,
     })

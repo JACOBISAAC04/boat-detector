@@ -13,7 +13,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from scripts.common import ROOT, load_frames, load_split, safe_output, save_image, save_json, sheet
+from scripts.common import dataset_name, home, load_frames, load_split, safe_output, save_image, save_json, sheet
 
 
 def thumbnail(image: np.ndarray) -> np.ndarray:
@@ -24,15 +24,17 @@ def thumbnail(image: np.ndarray) -> np.ndarray:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data", type=Path, required=True)
-    parser.add_argument("--splits", type=Path, default=ROOT / "splits")
-    parser.add_argument("--results", type=Path, default=ROOT / "results")
-    parser.add_argument("--pictures", type=Path, default=ROOT / "data" / "nearest")
+    parser.add_argument("--splits", type=Path)
+    parser.add_argument("--results", type=Path)
+    parser.add_argument("--pictures", type=Path)
     parser.add_argument("--count", type=int, default=6, help="how many pairs to draw")
     args = parser.parse_args()
+    args.splits = args.splits or home("splits", args.data)
 
-    results, pictures = safe_output(args.results, args.data), safe_output(args.pictures, args.data)
+    results = safe_output(args.results or home("results", args.data), args.data)
+    pictures = safe_output(args.pictures or home("data/nearest", args.data), args.data)
     frames = load_frames(args.data)
-    report = {"measure": "average grey difference (0-255) between 64x48 copies; lower is more alike"}
+    report = {"dataset": dataset_name(args.data), "measure": "average grey difference (0-255) between 64x48 copies; lower is more alike"}
     for split in ("split_a", "split_b"):
         train, test = (load_split(args.splits / split / f"{part}.txt", frames) for part in ("train", "test"))
         train_small = np.stack([thumbnail(frame.read()) for frame in train])

@@ -16,7 +16,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from scripts.common import ROOT, load_detector, load_frames, load_split, model_settings, safe_output, save_json
+from scripts.common import dataset_name, home, load_detector, load_frames, load_split, model_settings, safe_output, save_json
 
 WARM_UP = 20  # the first runs are slower, so they are not counted
 
@@ -59,15 +59,16 @@ def measure(model: Path, class_id: int, threads: int, images: list, runs: int, s
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data", type=Path, required=True)
-    parser.add_argument("--splits", type=Path, default=ROOT / "splits")
+    parser.add_argument("--splits", type=Path)
     parser.add_argument("--model", type=Path, required=True, help=".onnx or .pt")
     parser.add_argument("--class-id", type=int, default=0)
     parser.add_argument("--name", required=True)
     parser.add_argument("--runs", type=int, default=300)
-    parser.add_argument("--results", type=Path, default=ROOT / "results" / "benchmark")
+    parser.add_argument("--results", type=Path)
     args = parser.parse_args()
+    args.splits = args.splits or home("splits", args.data)
 
-    out = safe_output(args.results, args.data) / f"{args.name}.json"
+    out = safe_output(args.results or home("results", args.data) / "benchmark", args.data) / f"{args.name}.json"
     frames = load_split(args.splits / "split_b" / "test.txt", load_frames(args.data))
     images = [frame.read() for frame in frames[:: max(1, len(frames) // 50)]]
     settings = model_settings()
@@ -76,7 +77,7 @@ def main() -> None:
     for row in results:
         print(row)
     save_json(out, {
-        "model": args.model.name, "cpu": cpu_name(), "logical_cpus": os.cpu_count(),
+        "dataset": dataset_name(args.data), "model": args.model.name, "cpu": cpu_name(), "logical_cpus": os.cpu_count(),
         "in_docker": Path("/.dockerenv").exists(), "system": platform.platform(), "python": platform.python_version(),
         "image_size": f"{images[0].shape[1]}x{images[0].shape[0]}", "different_images": len(images),
         "includes": "letterbox, model, NMS, mapping back. Not reading the file or drawing.", "results": results,

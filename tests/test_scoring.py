@@ -5,7 +5,7 @@ import pytest
 
 from scripts.common import Frame
 from scripts.find_failures import drop_repeats, find
-from scripts.scoring import counts_at, map50, match
+from scripts.scoring import counts_at, map50, match, mostly_above_water, size_group
 
 NONE = np.zeros((0, 4)), np.zeros(0)
 
@@ -51,9 +51,36 @@ def test_map50_counts_the_first_annotation():
 
 def test_counts_split_large_and_small():
     frames = [frame([A, B], ["large", "small"]), frame([])]
-    row = counts_at(frames, [found((A, 0.9), (B, 0.2)), found((B, 0.7))], confidence=0.5)
+    row = counts_at(frames, [found((A, 0.9), (B, 0.2)), found((B, 0.7))], confidence=0.5, input_size=640)
     assert (row["recall_large"], row["recall_small"], row["recall"]) == (1, 0, 0.5)
     assert row["false_alarms"] == 1 and row["false_alarms_per_frame"] == 0.5 and row["precision"] == 0.5
+
+
+@pytest.mark.parametrize("side, scale, group", [
+    (15, 0.5, "under 8 px"), (16, 0.5, "8-16 px"), (16, 1, "16-32 px"), (31.9, 1, "16-32 px"), (32, 1, "over 32 px"),
+])
+def test_size_groups_use_the_shrunk_box(side, scale, group):
+    assert size_group(np.array([10, 10, 10 + side, 10 + side]), scale) == group
+
+
+def test_recall_by_size():
+    wide = Frame("0", "s", 0, Path(), 1280, 960, np.array([[0, 0, 10, 10], [100, 100, 200, 200]], float), ["large", "small"])
+    row = counts_at([wide], [found(([100, 100, 200, 200], 0.9))], 0.5, input_size=640)  # everything is halved
+    groups = row["by_size_at_input"]["groups"]
+    assert groups["under 8 px"] == {"obstacles": 1, "found": 0, "recall": 0}
+    assert groups["over 32 px"] == {"obstacles": 1, "found": 1, "recall": 1}
+    assert groups["8-16 px"]["recall"] is None
+
+
+def test_false_alarms_above_the_water_line_are_counted_apart():
+    sea = frame([A])
+    sea.edge = [[0, 200], [639, 200]]
+    moored, low = [300, 50, 400, 210], [300, 190, 400, 400]  # 150 of 160 rows above the line, then 10 of 210
+    assert mostly_above_water(np.array([moored, low], float), sea).tolist() == [True, False]
+    row = counts_at([sea], [found((A, 0.9), (moored, 0.8), (low, 0.7))], 0.5, 640)
+    assert (row["false_alarms"], row["false_alarms_above_water"], row["false_alarms_on_water"]) == (2, 1, 1)
+    # MODD v1 has no such line, so we say "unknown" and not 0
+    assert counts_at([frame([A])], [found((B, 0.9))], 0.5, 640)["false_alarms_above_water"] is None
 
 
 def test_failure_hints():
