@@ -92,6 +92,7 @@ We have not seen a real file. The brief only says that boxes are in `largeobject
 - YOLO11n, 640 px, 60 epochs, batch 16, AdamW at 0.002, seed 0, no early stop, left-right flip only. The same for A and B.
 - **Reason:** starting values for a small pretrained model. The 2-epoch smoke test checks that a run fits in 1 hour.
 - **Cost:** not tuned yet. Any change must be judged on Split B validation and then used for both.
+- **Changed on 2026-12-23:** 40 epochs, see below. For MODD2 the input size is chosen on validation.
 
 ## 2026-12-23: Submit by 26 Dec, 8 PM IST
 - **Reason:** Jacob is free on 25 and 26 Dec after all, and MODD has not arrived. The form closes at 11:59 PM, so four hours are left for problems.
@@ -151,3 +152,9 @@ All of this was fixed before any training. mAP50 stays the main score.
 ## 2026-12-23: Score PyTorch models in a Linux container
 - **Reason:** Windows Smart App Control started blocking PyTorch on the laptop on 23 Dec. It worked on 22 Dec. We leave that protection on. Only `.pt` files need PyTorch, ONNX models still run on Windows.
 - **Cost:** speeds in the container and on Windows can't be compared, so all four table rows must be timed in the same place.
+
+## 2026-12-23: 40 epochs instead of 60, for every run
+- **Decision:** `EPOCHS = 40` for Split B at 640 px, Split B at 960 px, and Split A.
+- **Reason:** the smoke test on a Colab T4 took 62.7 s per epoch at 960 px. 60 epochs would take about 63 minutes, over our 1-hour limit. 40 take about 42 minutes. The choice was made on time alone, before any full run or score.
+- **Same for every run:** otherwise a difference between 640 and 960, or between A and B, could come from the number of epochs.
+- **Cost:** the models may not be fully trained, and the 640 px run is shortened too, although it may not need it. If validation mAP50 is still rising at epoch 40, we say so.
