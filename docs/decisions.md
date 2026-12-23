@@ -15,7 +15,8 @@ Each entry: the decision, the reason, and what it costs.
 - **Cost:** an extra image that took about 9 minutes to build the first time. An export then takes seconds.
 
 ## 2026-12-22: Submit by 24 Dec, 11 PM IST
-- **Reason:** Jacob is not free on 25 or 26 Dec.
+- **Reason:** Jacob's own target, to leave time to study before the review call. (Corrected on 23 Dec: this entry first said Jacob was not free on 25 or 26 Dec.)
+- **Changed on 2026-12-23:** see "Submit by 26 Dec, 8 PM IST" below.
 - **Cost:** two days less than RSKD allows, so each training run is kept under 1 hour and extras the brief doesn't ask for are cut.
 
 ## 2026-12-22: Write our own preprocessing, NMS and drawing in `detector/`
@@ -91,3 +92,62 @@ We have not seen a real file. The brief only says that boxes are in `largeobject
 - YOLO11n, 640 px, 60 epochs, batch 16, AdamW at 0.002, seed 0, no early stop, left-right flip only. The same for A and B.
 - **Reason:** starting values for a small pretrained model. The 2-epoch smoke test checks that a run fits in 1 hour.
 - **Cost:** not tuned yet. Any change must be judged on Split B validation and then used for both.
+
+## 2026-12-23: Submit by 26 Dec, 8 PM IST
+- **Reason:** Jacob is free on 25 and 26 Dec after all, and MODD has not arrived. The form closes at 11:59 PM, so four hours are left for problems.
+- **Cost:** less time to study than the first plan gave.
+
+## 2026-12-23: MODD2 is prepared as a fallback
+- **Decision:** if MODD v1 has not arrived by 24 Dec, 2 PM, we train on MODD2. This replaces the earlier "no MODD2" rule.
+- **Reason:** the MODD v1 server has been down since at least 22 Dec and RSKD has not sent a copy. MODD2 comes from the same research group, from its own server, and its frames are also filmed from a small unmanned boat with boxes for large and small obstacles.
+- **Cost:** it is not the dataset the brief names, so our numbers can't be compared with other MODD results. We must say MODD2 everywhere and explain why. Its frames are twice as wide (1278x958), so they lose detail at the model's 640 px input.
+- **Terms:** the source page states a licence (CC BY 4.0) for its MaSTr1325 dataset, but none for MODD2. So no MODD2 frame goes in the repo until that is settled. The brief's failure images depend on this.
+
+## 2026-12-23: Download only part of MODD2
+- **Decision:** read the zip's index over the network, then fetch every 4th labelled left-camera frame: 2,939 of 11,703. The full video zip is 6.07 GB.
+- **Reason:** we only train on every 4th frame anyway, and the right camera shows the same scene.
+- **Cost:** changing "every 4th" later needs another download.
+
+## 2026-12-23: How MODD2 labels are read
+Checked on all 11,703 label files, and against the authors' MATLAB code (github.com/bborja/modd).
+- **Format:** one file per frame. Boxes are x, y, width, height, counted from 1, not corners as in MODD v1. Read as corners, almost every box would be upside down.
+- **Large or small is not stored.** As in the authors' code, a box is large if any part of it is above the drawn water line, otherwise small. 510 files have missing points in that line, and we skip those points as they do.
+- **Fixed:** 48 boxes listed twice were dropped, and 30 were cut at the image edge. These counts are for all frames.
+- **Kept on purpose:** boxes under 5x5 px (28 in our sample). The authors ignore those when scoring. We keep them, so our recall is a little stricter than theirs.
+- **Cost:** our scoring also differs from the MODD2 paper in other ways (overlap 0.5, theirs 0.15), so the numbers must not be compared.
+
+## 2026-12-23: Split B for MODD2 (proposed by Claude, approved by Jacob, frozen)
+- **Frozen before any training or test score.** The lists are in `splits/modd2/`. They must not change after we see scores.
+- **Train:** kope67 and kope81, 1,944 frames (66%). **Val:** kope82, 324 (11%). **Test:** kope71 and kope75, 671 (23%), with 566 large and 88 small obstacles in 9 sequences.
+- **Reason:** names starting with the same kopeNN are one recording, so whole recordings stay together. There are only five, so 70/15/15 can't be hit exactly. Test has two kinds of light: low sun with glitter, and overcast. Three of its sequences (348 frames) were filmed about 1.6 km from every other sequence that has GPS.
+- **Cost:** the place rule can't be kept completely. GPS and the pictures show the same harbour in kope71, kope81, kope82 and one kope75 sequence, and probably the first kope67 one. If all of those had to stay together, all five recordings would end up in one part. So 323 test frames show a harbour that training has seen, on another day. We always report the two groups separately: `new_place` (348 frames) and `harbour_seen_in_training` (323). They are named in `splits/modd2/split_b_config.json`.
+- **Other option:** val kope75 and test kope71 + kope82 is closer to 70/15/15 (66/14/20) and has more small obstacles (142), but every test frame is then in the harbour that training has seen.
+- **Not tested:** kope67 and kope71 have no GPS, so their place was judged by eye.
+
+## 2026-12-23: Odd things in MODD2
+- **Moored boats and piers usually have no box** (for example the yachts in kope81-00-00000560-00001080 and kope75-00-00062200-00062500). A model that finds a moored yacht gets a false alarm. This counts against the COCO baseline most, because it knows boats well.
+- **Many obstacles are tiny.** In our sample the median box is 17 px (side of a square with the same area). Shrunk to 640 px, 79% of small and 34% of large obstacles are under 8 px.
+- **"Large" and "small" are not about size.** They say if a box crosses the water line. A 5x9 px box can be large and a 58x84 px box small.
+- **The same type of green buoy is in train (kope81), val (kope82) and test (kope71).** Finding it in the test set partly shows memory, not only skill.
+- **Part of our own boat is visible** at the bottom of the kope81 frames (a metal tube). It has no box. All of kope81 is in training, so the model sees it as background.
+- **Something is stuck at one place in all four kope75 sequences:** a blurry spot at the bottom, probably dirt or a drop on the lens. kope75 is in the test set, so it could cause false alarms there.
+- **One sequence has no obstacles at all** (kope75-00-00037550-00037860, 78 frames in our sample). It is in the proposed test set and can only show false alarms.
+- **Obstacles are uneven:** kope67 has 42% of the frames but 71% of the boxes.
+- **Two sequences are one continuous video:** kope67-00-00061851-00062671 ends on the frame where the next one starts.
+
+## 2026-12-23: What we report for MODD2, besides mAP50
+All of this was fixed before any training. mAP50 stays the main score.
+- **Recall by real size.** The size is the side of a square with the same area, after the frame is shrunk to the model's input: under 8, 8-16, 16-32 and over 32 px. Reason: large/small does not mean size here.
+- **False alarms above the water line, counted separately.** A false alarm belongs there if more than half of its box is above the drawn line. They are still counted in the total and still lower mAP50.
+- **Why half:** the line runs along the hulls of moored boats, so their boxes reach a little below it. We tried the stock COCO model on 128 training frames: 109 of its 113 false alarms had more than half above the line, but only 42 had 99% or more. No test frame was used to pick this rule.
+- **Cost:** a real false alarm on land or in the sky also lands in this group. The count shows how many false alarms *may* be moored boats, not how many are.
+
+## 2026-12-23: Input size is chosen on validation (MODD2 only)
+- **Decision:** train Split B at 640 and 960 px, compare them on kope82 only, weigh mAP50 against CPU time, and use that size for both A and B.
+- **Reason:** MODD2 frames are 1278 px wide and many obstacles are tiny, but 960 px has 2.25 times the pixels of 640.
+- **Cost:** one extra training run. Validation is one recording with 308 obstacles, 69 of them small, so a small difference may be noise. `compare_sizes.py` prints both sequences and the number of obstacles found, to judge that. The same obstacles are grouped at 640 px for both models, or the groups could not be compared.
+- **Still to do:** Jacob writes the choice and the reason here, before any test score.
+
+## 2026-12-23: Score PyTorch models in a Linux container
+- **Reason:** Windows Smart App Control started blocking PyTorch on the laptop on 23 Dec. It worked on 22 Dec. We leave that protection on. Only `.pt` files need PyTorch, ONNX models still run on Windows.
+- **Cost:** speeds in the container and on Windows can't be compared, so all four table rows must be timed in the same place.

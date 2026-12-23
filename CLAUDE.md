@@ -1,7 +1,7 @@
 # CV-1: Obstacle detector for an unmanned boat (RSKD Labs take-home)
 
 Full brief: `private/brief.pdf` (gitignored). Read it once at the start of Phase 0. If this file and the brief disagree, the brief wins.
-Our deadline: **Thu 24 Dec 2026, 11 PM IST**. Jacob is not free on 25 or 26 Dec. (RSKD's own cutoff is Sat 26 Dec, 11:59 PM IST.)
+Our deadline: **Sat 26 Dec 2026, 8 PM IST**. (RSKD's form closes at 11:59 PM IST the same day.)
 
 ## How we work
 
@@ -119,12 +119,12 @@ Tests: **parity test** (boxes from `/detect` match the evaluation path on the sa
 
 Done when: `docker compose up` works and the parity test passes.
 
-## Phase 5: Failures and clean-clone test (24 Dec)
+## Phase 5: Failures (25 Dec) and clean-clone test (26 Dec)
 
 - `find_failures.py` ranks Split B test misses and false alarms. Jacob picks five different kinds and writes each caption: what happened, cause visible in the image, what he would do. "Needs more data" alone is not a cause.
 - Clone into a new folder, delete old images, run `docker compose up`, test every endpoint.
 
-## Phase 6: README, video, answers, submit (24 Dec)
+## Phase 6: README (25 Dec), scaling answers, video, submit (26 Dec)
 
 - **README, about one page:** run command, example API call, results table (exact columns below, Split B explained first, computer named), one decision and its cost, what still fails, AI use, licences, MODD citation (Kristan et al., IEEE Trans. Cybernetics, 2016).
 
@@ -147,24 +147,28 @@ Done when: `docker compose up` works and the parity test passes.
 ## Status (update at the end of every session)
 
 **Plan**
-- 22 Dec: IoU, letterbox, ONNX export, `detector/`, `/health` and `/detect`.
-- 23 Dec morning: `/detect/video`, web page, Docker, bad-input tests.
-- 23 Dec afternoon: write the data parser, splits, `evaluate.py`, `benchmark.py`, `find_failures.py` and the Colab notebook. Test them on a tiny fake dataset in MODD's folder layout, so real data only needs a run. Fake numbers never go in `results/` or the README. Recheck the parser against a real `gt.mat`.
-- When the data arrives: drop everything and do data check, splits, baseline, training. The split is still chosen before any training.
-- 24 Dec: failures, fresh-clone test, README, video, scaling answers, submit by 11 PM.
+- 23 Dec night: prepare MODD2 as the fallback. No training yet.
+- 24 Dec, 2 PM: Jacob decides. MODD v1 if it has arrived, otherwise MODD2. Then train.
+- 25 Dec: results, failures, README, then Jacob studies.
+- 26 Dec: fresh-clone test, scaling answers, video, submit by 8 PM.
 
 **Now**
-- Done: the whole product; data, split, scoring, tuning, benchmark and failure scripts; Colab notebook; README draft. All tested on fake data only.
-- Next step when the data arrives (in this order):
-  1. `python -m scripts.prepare_data --data data/modd --inspect`, and compare with "Guesses about MODD's gt.mat" in `docs/decisions.md`
-  2. Run it without `--inspect`. Jacob checks the 20 pictures and the contact sheet, and writes down the oddities.
-  3. Jacob fills in and approves `splits/split_b_config.json`. Then `make_splits`, commit, push.
-  4. `training/train.ipynb` on Colab. Upload the zip to Drive in `boat/`. The repo is private, so Colab needs a `GH_TOKEN` secret.
-  5. `tune --apply` BEFORE scoring anything on a test set, so all four rows (baseline too) share one NMS limit. Then the four rows, benchmark, failures, nearest frames.
-- The scripts run in `.venv-train`. ONNX export needs Linux (Colab or `training/export.Dockerfile`).
+- Done: the whole product; data, split, scoring, tuning, benchmark and failure scripts; Colab notebook; README draft.
+- Done for MODD2: every 4th left frame downloaded to `data/modd2`, labels parsed, checks drawn, `data/modd2_sampled.zip` packed. See "MODD2" entries in `docs/decisions.md`.
+- Jacob checked the 20 MODD2 frames and approved Split B for MODD2 on 23 Dec: train kope67 + kope81, val kope82, test kope71 + kope75. **Frozen: never change it after seeing scores.** Report the test groups `new_place` and `harbour_seen_in_training` separately.
+- **Waiting for Jacob:** the choice of dataset at 2 PM on 24 Dec. Do not train before that.
+- Scripts see the dataset from its folders. MODD2 outputs go to `splits/modd2`, `results/modd2`, `data/checks/modd2`. Always write "MODD2", never "MODD", for it. The README stays unchanged until Jacob confirms the dataset. With MODD2, cite Bovcon et al. 2018.
+- Next steps after approval:
+  1. MODD v1 only: `python -m scripts.prepare_data --data data/modd --inspect`, compare with "Guesses about MODD's gt.mat" in `docs/decisions.md`, prepare, check 20 pictures, fill in `splits/split_b_config.json`.
+     Then set `approved` to true, run `python -m scripts.make_splits --data data/modd`, commit, push. (MODD2: done.)
+  2. `training/train.ipynb` on Colab: set `DATASET`, put the zip in Drive in `boat/`. The repo is private, so Colab needs a `GH_TOKEN` secret.
+  3. MODD2 only: the notebook trains Split B at 640 and 960 px, then stops. Run `scripts.compare_sizes` on the laptop (Split B validation only). Jacob weighs mAP50 against CPU time and writes the choice in `docs/decisions.md`. Set `INPUT_SIZE`, run all again: it trains Split A.
+  4. `tune --apply` BEFORE scoring anything on a test set, so all four rows (baseline too) share one NMS limit. Then the four rows, benchmark, failures, nearest frames.
+- MODD2 reporting: mAP50 is the main score. Also give recall by real size at the model's input, the two test groups, and false alarms mostly above the water line (moored boats are often unlabelled).
+- The scripts run in `.venv-train` for `.onnx` models. Since 23 Dec, Windows Smart App Control also blocks PyTorch there, so ONNX export and everything with a `.pt` file runs in Linux: `docker build -t boat-tools - < training/export.Dockerfile` (Git Bash), then `docker run --rm -v "${PWD}:/work" boat-tools python -m scripts.evaluate ...`. Never turn Smart App Control off.
+- Speeds in Docker and on Windows can't be compared. Benchmark all four table rows in the same place (`in_docker` is saved in each result). The README commands for `.pt` rows must say this too.
 - Swapping the model: add the `.onnx` file and change `models/model.json`. No test edits needed.
 - On Jacob's laptop port 8080 is used by another project (FieldOps), so start with `BOAT_PORT=8090`.
-- Blocked: the MODD server (`vision.fe.uni-lj.si`) is down from two networks. Jacob emailed RSKD on 22 Dec. Use only the official `modd_dataset1.0.zip` or a copy RSKD supplies: no MODD2, no Kaggle copies.
+- Blocked: the MODD v1 server (`vision.fe.uni-lj.si`) is still down and RSKD has sent no copy. A retry runs in the background. No Kaggle copies.
 - Tune the NMS limit (0.7 leaves duplicates) and confidence on Split B validation only, never on the sample clip.
 - Placeholder model: stock COCO YOLO11n, for testing the pipeline only, never reported as our trained model. Swap in the Split B model later.
-- Open questions: when will RSKD reply? If there is no data by 24 Dec, what do we submit?
