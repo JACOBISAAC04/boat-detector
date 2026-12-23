@@ -147,7 +147,7 @@ Done when: `docker compose up` works and the parity test passes.
 ## Status (update at the end of every session)
 
 **Plan**
-- 23 Dec night: prepare MODD2 as the fallback. No training yet.
+- 23 Dec night: prepare MODD2 as the fallback, and train it on Colab as a head start.
 - 24 Dec, 2 PM: Jacob decides. MODD v1 if it has arrived, otherwise MODD2. Then train.
 - 25 Dec: results, failures, README, then Jacob studies.
 - 26 Dec: fresh-clone test, scaling answers, video, submit by 8 PM.
@@ -157,8 +157,10 @@ Done when: `docker compose up` works and the parity test passes.
 - Done for MODD2: every 4th left frame downloaded to `data/modd2`, labels parsed, checks drawn, `data/modd2_sampled.zip` packed. See "MODD2" entries in `docs/decisions.md`.
 - Jacob checked the 20 MODD2 frames and approved Split B for MODD2 on 23 Dec: train kope67 + kope81, val kope82, test kope71 + kope75. **Frozen: never change it after seeing scores.** Report the test groups `new_place` and `harbour_seen_in_training` separately.
 - Done: MODD2 Split B trained on Colab at 640 and 960 px, 40 epochs each (`training/train_modd2_split_b.ipynb`), and compared on validation (`results/modd2/compare_sizes.json`).
-- **Waiting for Jacob:** 640 or 960 px. Then write it in `docs/decisions.md` and set `INPUT_SIZE`.
-- **Waiting for Jacob:** the choice of dataset at 2 PM on 24 Dec. Do not train Split A before that.
+- Input size: **640 px**, chosen by Jacob on 23 Dec. `INPUT_SIZE = 640` is set in the notebook.
+- **Not trained yet:** Split A at 640 px. Colab's free GPU limit ran out on the night of 23 Dec. Jacob tries again on the morning of 24 Dec. If it is still blocked at 11 AM, Claude makes a separate `training/train_kaggle.ipynb` (same settings and seed), not before.
+- **Waiting for Jacob:** NMS limit and default confidence. The options are in `docs/decisions.md`. Apply with `scripts.tune --iou-threshold ... --confidence ... --apply` after the model is swapped, and before any test score.
+- **Waiting for Jacob:** the final choice of dataset at 2 PM on 24 Dec. No test score before that.
 - Scripts see the dataset from its folders. MODD2 outputs go to `splits/modd2`, `results/modd2`, `data/checks/modd2`. Always write "MODD2", never "MODD", for it. The README stays unchanged until Jacob confirms the dataset. With MODD2, cite Bovcon et al. 2018.
 - Next steps after approval:
   1. MODD v1 only: `python -m scripts.prepare_data --data data/modd --inspect`, compare with "Guesses about MODD's gt.mat" in `docs/decisions.md`, prepare, check 20 pictures, fill in `splits/split_b_config.json`.

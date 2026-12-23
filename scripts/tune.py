@@ -2,6 +2,7 @@
 
     python -m scripts.tune --data data/modd --model models/boat_split_b.onnx          # look first
     python -m scripts.tune --data data/modd --model models/boat_split_b.onnx --apply  # write models/model.json
+    ... --iou-threshold 0.6 --confidence 0.15 --apply                                 # our own choice instead
 
 There is no option to pick another split, so the test set can't be used by mistake.
 """
@@ -32,6 +33,8 @@ def main() -> None:
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--class-id", type=int, default=0)
     parser.add_argument("--results", type=Path)
+    parser.add_argument("--iou-threshold", type=float, choices=NMS_LIMITS, help="our choice, instead of the best mAP50")
+    parser.add_argument("--confidence", type=float, choices=CONFIDENCES, help="our choice, instead of the best F1")
     parser.add_argument("--apply", action="store_true", help="save the choice in models/model.json")
     args = parser.parse_args()
     args.splits = args.splits or home("splits", args.data)
@@ -50,22 +53,27 @@ def main() -> None:
     scores = {limit: map50(frames, detections) for limit, detections in by_limit.items()}
     if not any(scores.values()):
         raise SystemExit("The model found nothing on Split B validation, so there is nothing to choose.")
-    best_limit = max(NMS_LIMITS, key=lambda limit: (round(scores[limit], 4), -limit))  # a tie goes to fewer duplicates
+    suggested_limit = max(NMS_LIMITS, key=lambda limit: (round(scores[limit], 4), -limit))  # a tie goes to fewer duplicates
+    best_limit = args.iou_threshold or suggested_limit
 
     rows = [counts_at(frames, by_limit[best_limit], confidence, detector.size) for confidence in CONFIDENCES]
     for row in rows:
         row["f1"] = f1(row)
-    best = max(rows, key=lambda row: row["f1"])
+    suggested = max(rows, key=lambda row: row["f1"])
+    best = next(row for row in rows if row["confidence"] == args.confidence) if args.confidence else suggested
+    at_limit = {limit: counts_at(frames, by_limit[limit], best["confidence"], detector.size) for limit in NMS_LIMITS}
 
     for limit in NMS_LIMITS:
-        print(f"NMS {limit:.2f}  mAP50 {scores[limit]:.4f}{'  <- chosen' if limit == best_limit else ''}")
+        print(f"NMS {limit:.2f}  mAP50 {scores[limit]:.4f}  at confidence {best['confidence']}: found {at_limit[limit]['found']}, "
+              f"false alarms {at_limit[limit]['false_alarms']}{'  <- chosen' if limit == best_limit else ''}")
     for row in rows:
         print(f"confidence {row['confidence']:.2f}  F1 {row['f1']:.3f}  recall {row['recall']:.3f}  "
-              f"false alarms per frame {row['false_alarms_per_frame']:.2f}{'  <- chosen' if row is best else ''}")
+              f"missed {row['obstacles'] - row['found']}  false alarms {row['false_alarms']}, per frame {row['false_alarms_per_frame']:.2f}{'  <- chosen' if row is best else ''}")
     save_json(out, {
         "dataset": dataset_name(args.data), "model": args.model.name, "split": "split_b", "part": "val", "frames": len(frames),
         "chosen": {"iou_threshold": best_limit, "confidence": best["confidence"]},
-        "nms": [{"iou_threshold": limit, "map50": scores[limit]} for limit in NMS_LIMITS], "confidence": rows,
+        "suggested": {"iou_threshold": suggested_limit, "confidence": suggested["confidence"]},
+        "nms": [{"iou_threshold": limit, "map50": scores[limit], "at_chosen_confidence": at_limit[limit]} for limit in NMS_LIMITS], "confidence": rows,
     })
     if args.apply:
         save_json(model_json, {**model_settings(), "iou_threshold": best_limit, "confidence": best["confidence"]})

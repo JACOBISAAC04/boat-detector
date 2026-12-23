@@ -148,7 +148,7 @@ All of this was fixed before any training. mAP50 stays the main score.
 - **Reason:** MODD2 frames are 1278 px wide and many obstacles are tiny, but 960 px has 2.25 times the pixels of 640.
 - **Cost:** one extra training run. Validation is one recording with 308 obstacles, 69 of them small, so a small difference may be noise. `compare_sizes.py` prints both sequences and the number of obstacles found, to judge that. The same obstacles are grouped at 640 px for both models, or the groups could not be compared.
 - **Results:** see "640 or 960 px: the validation results" below.
-- **Still to do:** Jacob writes the choice and the reason here, before any test score.
+- **Choice:** 640 px, made by Jacob on 23 Dec before any test score. See "Input size is 640 px" below.
 
 ## 2026-12-23: Score PyTorch models in a Linux container
 - **Reason:** Windows Smart App Control started blocking PyTorch on the laptop on 23 Dec. It worked on 22 Dec. We leave that protection on. Only `.pt` files need PyTorch, ONNX models still run on Windows.
@@ -160,7 +160,7 @@ All of this was fixed before any training. mAP50 stays the main score.
 - **Same for every run:** otherwise a difference between 640 and 960, or between A and B, could come from the number of epochs.
 - **Cost:** the models may not be fully trained, and the 640 px run is shortened too, although it may not need it. If validation mAP50 is still rising at epoch 40, we say so.
 
-## 2026-12-23: 640 or 960 px: the validation results (choice still open)
+## 2026-12-23: 640 or 960 px: the validation results
 Validation only (kope82, 324 frames, 308 obstacles). From `results/modd2/compare_sizes.json` and `training/train_modd2_split_b.ipynb`. The test set was not used.
 
 | Input | mAP50 | Found / false alarms at confidence 0.25 | ms per frame | ms, 1 thread | CPU seconds per frame, 1 thread |
@@ -172,3 +172,27 @@ Validation only (kope82, 324 frames, 308 obstacles). From `results/modd2/compare
 - **Training was noisy.** Validation mAP50 jumped by up to 0.37 from one epoch to the next. The best epoch was 23 at 640 px (0.729) and 17 at 960 px (0.735), so neither had its best at epoch 40. The average still crept up from epochs 21-30 to 31-40: 0.597 to 0.626 at 640 px, 0.615 to 0.651 at 960 px.
 - **The saved weights are the best epoch by Ultralytics' own measure, which is not mAP50 alone.** At 640 px that is epoch 23, a lucky-looking peak. At 960 px its final score matches epoch 40, not 17. Both validation scores are therefore a little flattering. The 31-40 averages favour 960 by 0.025, the saved models by only 0.002.
 - **First timing thrown away:** it said 960 px was faster than 640 px, probably because the laptop was busy. The script now lets the models take turns for three rounds and uses the middle one.
+
+## 2026-12-23: Input size is 640 px, for Split B and Split A (chosen by Jacob)
+- **Reason:** mAP50 is a tie on kope82 (0.719 and 0.722), and 960 px costs about 2.3 times the CPU time per frame.
+- **The case against it:** 960 px averaged 0.025 higher validation mAP50 over the last 10 epochs, and the 640 px model's best epoch (23) may be a lucky peak.
+- **Cost:** if 960 px really is a little better, we gave that up for speed. Validation is one recording, so we can't tell.
+- **Used for both splits,** so A and B still differ only in how the frames were divided. Chosen before any test score.
+- **Checked afterwards:** the two sizes were compared at NMS limit 0.70. With the best limit for each, mAP50 is 0.740 at 640 px and 0.747 at 960 px, still close. The 960 px number is from a one-off check on kope82, not saved in `results/`.
+
+## 2026-12-23: NMS limit and default confidence: the options (choice still open)
+640 px Split B model, kope82 only, 308 obstacles in 324 frames. From `results/modd2/tune.json` and `tune_nms_0.50.json`. Nothing is written to `models/model.json` yet.
+
+| NMS limit | Confidence | Found | Missed | False alarms | Of those, on water |
+|---|---|---|---|---|---|
+| 0.60 | 0.25 | 199 | 109 | 39 | 12 |
+| 0.60 | 0.15 | 216 | 92 | 74 | 19 |
+| 0.50 | 0.25 | 198 | 110 | 32 | 7 |
+| 0.50 | 0.15 | 215 | 93 | 64 | 14 |
+| 0.50 | 0.10 | 218 | 90 | 98 | 21 |
+
+- **What our rules give:** best mAP50 is limit 0.60 (0.740), best F1 is confidence 0.25. Limit 0.50 has mAP50 0.735, and F1 is almost flat from 0.15 to 0.30.
+- **Claude suggests 0.50 and 0.15.** The stricter limit removes repeated boxes and loses one obstacle. Going from 0.25 to 0.15 finds 17 more obstacles for 32 more false alarms, 7 of them on water. Going on to 0.10 finds 3 more for 34 more.
+- **Cost:** about 0.005 mAP50 on validation, more false alarms on screen, and two real obstacles close together are more easily merged into one box.
+- **The NMS limit is shared by all four table rows.** The confidence does not change mAP50, only the counts and the product.
+- **Still to do:** Jacob writes the choice here, before any test score.
