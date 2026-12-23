@@ -156,7 +156,8 @@ Done when: `docker compose up` works and the parity test passes.
 - Done: the whole product; data, split, scoring, tuning, benchmark and failure scripts; Colab notebook; README draft.
 - Done for MODD2: every 4th left frame downloaded to `data/modd2`, labels parsed, checks drawn, `data/modd2_sampled.zip` packed. See "MODD2" entries in `docs/decisions.md`.
 - Jacob checked the 20 MODD2 frames and approved Split B for MODD2 on 23 Dec: train kope67 + kope81, val kope82, test kope71 + kope75. **Frozen: never change it after seeing scores.** Report the test groups `new_place` and `harbour_seen_in_training` separately.
-- **Running:** on the night of 23 Dec Jacob started MODD2 Split B on Colab at 640 and 960 px, as a head start. All runs use 40 epochs (60 would take about 63 minutes at 960 px).
+- Done: MODD2 Split B trained on Colab at 640 and 960 px, 40 epochs each (`training/train_modd2_split_b.ipynb`), and compared on validation (`results/modd2/compare_sizes.json`).
+- **Waiting for Jacob:** 640 or 960 px. Then write it in `docs/decisions.md` and set `INPUT_SIZE`.
 - **Waiting for Jacob:** the choice of dataset at 2 PM on 24 Dec. Do not train Split A before that.
 - Scripts see the dataset from its folders. MODD2 outputs go to `splits/modd2`, `results/modd2`, `data/checks/modd2`. Always write "MODD2", never "MODD", for it. The README stays unchanged until Jacob confirms the dataset. With MODD2, cite Bovcon et al. 2018.
 - Next steps after approval:

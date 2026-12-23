@@ -147,6 +147,7 @@ All of this was fixed before any training. mAP50 stays the main score.
 - **Decision:** train Split B at 640 and 960 px, compare them on kope82 only, weigh mAP50 against CPU time, and use that size for both A and B.
 - **Reason:** MODD2 frames are 1278 px wide and many obstacles are tiny, but 960 px has 2.25 times the pixels of 640.
 - **Cost:** one extra training run. Validation is one recording with 308 obstacles, 69 of them small, so a small difference may be noise. `compare_sizes.py` prints both sequences and the number of obstacles found, to judge that. The same obstacles are grouped at 640 px for both models, or the groups could not be compared.
+- **Results:** see "640 or 960 px: the validation results" below.
 - **Still to do:** Jacob writes the choice and the reason here, before any test score.
 
 ## 2026-12-23: Score PyTorch models in a Linux container
@@ -155,6 +156,19 @@ All of this was fixed before any training. mAP50 stays the main score.
 
 ## 2026-12-23: 40 epochs instead of 60, for every run
 - **Decision:** `EPOCHS = 40` for Split B at 640 px, Split B at 960 px, and Split A.
-- **Reason:** the smoke test on a Colab T4 took 62.7 s per epoch at 960 px. 60 epochs would take about 63 minutes, over our 1-hour limit. 40 take about 42 minutes. The choice was made on time alone, before any full run or score.
+- **Reason:** the smoke test on a Colab T4 took 62.7 s per epoch at 960 px. 60 epochs would take about 63 minutes, over our 1-hour limit. 40 take about 42 minutes. The choice was made on time alone, before any full run and before any test score. The 2-epoch smoke test also prints validation scores, but they were not the reason.
 - **Same for every run:** otherwise a difference between 640 and 960, or between A and B, could come from the number of epochs.
 - **Cost:** the models may not be fully trained, and the 640 px run is shortened too, although it may not need it. If validation mAP50 is still rising at epoch 40, we say so.
+
+## 2026-12-23: 640 or 960 px: the validation results (choice still open)
+Validation only (kope82, 324 frames, 308 obstacles). From `results/modd2/compare_sizes.json` and `training/train_modd2_split_b.ipynb`. The test set was not used.
+
+| Input | mAP50 | Found / false alarms at confidence 0.25 | ms per frame | ms, 1 thread | CPU seconds per frame, 1 thread |
+|---|---|---|---|---|---|
+| 640 | 0.719 | 200 / 57 | 28 | 85 | 0.084 |
+| 960 | 0.722 | 175 / 28 | 62 | 203 | 0.205 |
+
+- **The counts at 0.25 are not a fair comparison,** because the same confidence makes the 640 model less strict. At a similar number of false alarms they find the same: 174 found with 27 false alarms (640 at 0.4) against 175 with 28 (960 at 0.25).
+- **Training was noisy.** Validation mAP50 jumped by up to 0.37 from one epoch to the next. The best epoch was 23 at 640 px (0.729) and 17 at 960 px (0.735), so neither had its best at epoch 40. The average still crept up from epochs 21-30 to 31-40: 0.597 to 0.626 at 640 px, 0.615 to 0.651 at 960 px.
+- **The saved weights are the best epoch by Ultralytics' own measure, which is not mAP50 alone.** At 640 px that is epoch 23, a lucky-looking peak. At 960 px its final score matches epoch 40, not 17. Both validation scores are therefore a little flattering. The 31-40 averages favour 960 by 0.025, the saved models by only 0.002.
+- **First timing thrown away:** it said 960 px was faster than 640 px, probably because the laptop was busy. The script now lets the models take turns for three rounds and uses the middle one.
