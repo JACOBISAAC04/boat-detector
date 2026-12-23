@@ -1,0 +1,30 @@
+{
+  "dataset": "MODD2",
+  "sequences": 28,
+  "frames": 2939,
+  "coordinates_read_as": "matlab",
+  "problems": {
+    "partly outside the image: clipped": 9,
+    "same box twice in one frame: dropped": 11
+  },
+  "raw_coordinates": {
+    "boxes": 6117,
+    "image_sizes": [
+      "1278x958"
+    ],
+    "smallest": [
+      -1.171521848317468,
+      205.60875912408767,
+      5.262043795620343,
+      468.70718232044203
+    ],
+    "largest": [
+      1273.2717761557178,
+      701.4771441605839,
+      1278.8659367396592,
+      956.0729166666667
+    ],
+    "all_whole_numbers": false,
+    "second_corner_before_first": 0
+  }
+}
