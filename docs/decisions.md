@@ -239,3 +239,31 @@ Validation only (kope82, 324 frames, 308 obstacles). From `results/modd2/compare
 - **Split A's model misses it too.** So the likely cause is the training data: a few MODD2 recordings from one area, with few different boats. Training on only those probably made the model forget the general boats it knew from COCO. We have not proved this.
 - **From one-off checks,** not saved in `results/`. The test set was not used.
 - **Options, for Jacob to decide before any test score:** keep the model and say this openly, or train A and B again with COCO's boat pictures added to both.
+
+## 2026-12-24: MODD2 is the final dataset (decided by Jacob)
+- **Reason:** the MODD v1 server never answered, and there are two days left. The download retry is stopped.
+- **Cost:** the brief names MODD. The README must say that we used MODD2, and why.
+
+## 2026-12-24: Train A and B again with COCO boat pictures (decided by Jacob, rules fixed before training)
+- **Reason:** the Split B model finds nothing in our two samples, see above. MODD2 has few different boats, and COCO has many.
+- **What is added:** 1,000 random COCO train2017 photos with boats, out of 3,025 (seed 0, list in `splits/coco/train.json`), with 3,486 boats. Only "boat" boxes, as our one class. The same photos go into the TRAIN part of both A and B, so training has 2,944 pictures instead of 1,944.
+- **What stays the same:** validation, test and the frozen Split B are MODD2 only. 640 px, 40 epochs, batch 16, seed 0, AdamW 0.002. A and B are trained in one Kaggle notebook, so with the same PyTorch.
+- **Left out:** 62 boxes that COCO draws around a whole group of boats. Those boats then count as background, which may teach the model to ignore a few crowded boats.
+- **General check:** COCO val2017 photos with boats, never used for our training. We wanted 200, but there are only 121, with 424 boats. We use all of them. We report mAP50, and recall at confidence 0.15, for the stock model, the current B model and the new B model, all at NMS 0.50. (Six group boxes are left out here too, so finding a boat in them counts as a false alarm.)
+- **Rule for choosing old or new B,** on kope82 validation and the general check only, never the test set. Use the new one if both are true:
+  1. its recall on the COCO photos is at least 0.10 higher (Claude's number for Jacob's "clearly more"),
+  2. it loses no more than 0.02 mAP50 on kope82, both at NMS 0.50.
+- **A follows B:** if the new B is used, so is the new A. If not, both old ones stay.
+- **Afterwards:** tune NMS and confidence again on kope82 if the new one is used, then look at both samples.
+- **Cost:** a longer training run. COCO doesn't label buoys, so buoys in its photos are taught as background, which could make our model miss some buoys. The data is now the brief's kind of dataset plus extra public data, and the README must say so.
+- **Cost:** the samples started this, so they are no longer an independent check. The 121 photos are.
+- **Licence:** COCO's labels are CC BY 4.0. The COCO Consortium does not own the photos: they follow the Flickr Terms of Use, and users are responsible for how they use them (https://cocodataset.org/dataset/termsofuse.htm, read on 24 Dec 2026). So no COCO photo goes in the repo, only file names and boxes.
+- **Citation:** T.-Y. Lin et al., "Microsoft COCO: Common Objects in Context", ECCV 2014.
+- **Before training** (`results/modd2/general_check.json`, run after the rules above were written):
+
+| Model | COCO photos: mAP50 | Boats found | kope82: mAP50 | Obstacles found |
+|---|---|---|---|---|
+| Stock COCO model | 0.456 | 180 of 424 | 0.072 | 29 of 308 |
+| Current B | 0.014 | 20 of 424 | 0.735 | 215 of 308 |
+
+- **So the new B must** find at least 63 of the 424 COCO boats, and score at least 0.715 on kope82. The current model's weakness is not only about our two samples: it lost most of what the stock model knew.
