@@ -337,3 +337,25 @@ Scored after the tag `model-2.0.0` was pushed. NMS 0.30, counts at confidence 0.
 ## 2026-12-24: Twelve failure candidates, picked for variety
 - `find_failures.py` ranks misses by area, so it never lists tiny ones, although 114 of the 278 misses are under 8 px. One was added by hand (number 7).
 - The list is in `results/modd2/failure_candidates.json`. The pictures stay in `data/failures/modd2/`, because MODD2 states no licence.
+
+## 2026-12-24: MODD2 frames stay out of the repo (decided by Jacob)
+- **Reason:** MODD2 states no licence, so its frames stay private until the authors give permission.
+- **Cost:** the five failures the brief asks for can only be described in the README, not shown, unless permission comes in time.
+
+## 2026-12-24: Why the model finds fewer 16-32 px obstacles than 8-16 px ones
+From `results/modd2/miss_check.json`. Diagnosis only, nothing was changed.
+- **One boat causes it.** A low grey boat in `kope75-00-00021500-00022160` has 108 of the 223 labels in this group, and 75 of the 96 misses. Without it, 94 of 115 are found (82%), more than the 71% at 8-16 px.
+- **Likely cause, from the pictures:** its grey hull has little contrast with the water and shore behind it. The model often sees it, but with a score under 0.10. Not proved.
+- **Lesson:** the same object in many frames counts many times, so these percentages describe a few objects, not hundreds.
+
+## 2026-12-24: Why 45 ms in the container and 28 ms in the size comparison
+From `results/modd2/timing_check.json`. The network is the same size, so the model is not the reason.
+- **Windows or container:** the 28 ms was measured directly on Windows, the 45 ms in a Linux container, which runs in a small virtual machine. In a quiet repeat, Windows took 25 ms and the container 33 ms. With 1 thread they are equal (77-78 ms), so the loss is in sharing work between threads. We think the virtual machine hides which cores are fast and which are slow, but have not proved it.
+- **The laptop's state:** the same container gave 45 ms in the table run and 33 ms in the repeat. The table run came right after six minutes of heavy scoring, so heat is likely, but we did not measure it.
+- **A trap we found:** Windows can slow a background program to save power. The same test then took about 350 ms. With that turned off for our own process it took 25 ms. It does not affect the container.
+- **The table keeps its numbers:** all four rows ran in one go, in the same conditions.
+
+## 2026-12-24: Input for scaling question 1
+- **ONNX model, 1 thread, same container and run as the table:** median 83.3 ms, p95 89.4 ms, 0.0837 CPU seconds per frame (`results/modd2/benchmark/onnx_b.json`).
+- **Cores:** 20 cameras x 10 frames = 200 frames per second. 200 x 0.0837 = 16.7, so 17 fully busy cores before any headroom.
+- **Too hopeful as it is:** we timed one core working alone. With all cores busy each gets slower, and this laptop mixes fast and slow cores. Reading and decoding the video is not included.

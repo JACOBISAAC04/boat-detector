@@ -177,8 +177,10 @@ Last updated: Thu 24 Dec 2026, evening IST. Reasons and costs of every decision 
 **The product runs the new B** (`yolo11n-boat-modd2-coco` 2.0.0, NMS 0.30, confidence 0.10). Tests, both samples and bad inputs were checked on port 8090.
 
 **Next steps**
-1. Jacob picks five of the 12 failures in `data/failures/modd2/12_candidates.jpg` and writes the captions, and settles whether MODD2 frames may be shown.
-2. README (results are filled in): the two *To write* sections, MODD2 paths in the commands, cite Bovcon et al. 2018 and Lin et al. 2014 (COCO), COCO's licence, the extra data, container commands for `.pt` rows. MODD2 states no licence, so none of its frames go in the repo, failure images included, until Jacob settles that.
+1. Jacob picks five of the 12 failures in `data/failures/modd2/12_candidates.jpg` and writes the captions. MODD2 frames stay out of the repo until the authors give permission (his decision), so the README describes the failures without pictures.
+2. README (results are filled in): the two *To write* sections, MODD2 paths in the commands, cite Bovcon et al. 2018 and Lin et al. 2014 (COCO), COCO's licence, the extra data, container commands for `.pt` rows. MODD2 states no licence, so none of its frames go in the repo, failure images included, until the authors give permission.
+
+**Scaling question 1:** 0.0837 CPU seconds per frame with 1 thread (83.3 ms), so 16.7 busy cores for 200 frames per second, before headroom. Details in `docs/decisions.md`.
 
 **What to report for MODD2:** mAP50 is the main score. Also recall by real size at the model's input, the two test groups, and false alarms mostly above the water line (moored boats are often unlabelled).
 
@@ -186,7 +188,7 @@ Last updated: Thu 24 Dec 2026, evening IST. Reasons and costs of every decision 
 - Scripts choose their folders from the dataset: `splits/modd2`, `results/modd2`, `data/checks/modd2`.
 - `.onnx` models run in `.venv-train\Scripts\python`. Windows Smart App Control blocks PyTorch, so `.pt` files need Linux: `docker build -t boat-tools - < training/export.Dockerfile` (Git Bash), then `docker run --rm -v "${PWD}:/work" boat-tools python -m scripts.evaluate ...`. Never turn Smart App Control off.
 - Docker has 15 GB of memory, shared with FieldOps and Bullseye. Run one training container at a time, with `--memory 5g`: two at once crashed Docker on 24 Dec.
-- Docker and Windows speeds can't be compared (`in_docker` is saved in each result). Run nothing else while timing: a busy laptop once made 960 px look faster than 640 px.
+- Docker and Windows speeds can't be compared (`in_docker` is saved in each result). Windows also slows background programs (power throttling, 350 ms instead of 25), so time in the container. Run nothing else while timing: a busy laptop once made 960 px look faster than 640 px.
 - All tests: `docker build --target test -f service/Dockerfile -t boat-tests .`, then `docker run --rm boat-tests`.
 - Port 8080 is used by another project (FieldOps), so start with `BOAT_PORT=8090`. Don't stop other projects' containers.
 - The Colab repo clone needs the `GH_TOKEN` secret while the repo is private. Never put the token in a cell.
