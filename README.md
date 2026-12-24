@@ -54,6 +54,7 @@ At the product's confidence (0.10), on the Split B test:
 |---|---|---|---|---|
 | Found | 28 of 142 | 74 of 104 | 127 of 223 | 147 of 185 |
 
+- **Why 16-32 px looks worse than 8-16 px:** one low grey boat, in one sequence, causes 75 of the 96 misses. Without it, 94 of 115 are found (82%).
 - **The score is noisy.** It rests on two recordings, and single sequences range from 0.12 to 1.00.
 - **The baseline finds more in the new place** (258 of 316), but with 185 false alarms against our 15.
 - **Extra, without the COCO photos:** 0.865 on Split A and 0.475 on Split B.
