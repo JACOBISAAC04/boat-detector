@@ -219,3 +219,23 @@ Validation only (kope82, 324 frames, 308 obstacles). From `results/modd2/compare
 - **What we measured:** the difference was only in the boxes (0.013 px on values near 690). Scores differed by about 0.00001. PyTorch differs from itself by more (0.018 px) when its layers are merged for speed. So it is rounding, not a broken export.
 - **Decision:** at most 0.1 px for boxes and 0.001 for scores. The score limit is ten times stricter than before.
 - **Cost:** box differences between 0.01 and 0.1 px no longer stop the export. That is far too small to change a match at overlap 0.5, and we still score the ONNX model separately.
+
+## 2026-12-24: Split A is trained: what differs from Split B
+- **Split A:** Kaggle, Tesla T4, torch 2.11.0+cu130, Python 3.13.16. **Split B:** Colab, Tesla T4, torch 2.14.1+cu130, Python 3.13.18. Both used ultralytics 8.4.253.
+- **Settings:** all 116 training settings compared by code. Only the paths, the run name and the split's file list differ.
+- **Cost:** the older PyTorch means the same seed doesn't give identical steps, so a small part of the A and B gap could come from that. The README must say so.
+- **Split A validation:** best mAP50 0.843, epoch 38 of 40 (`results/modd2/boat_modd2_split_a_640_results.csv`). This is Ultralytics' own number, on Split A's own validation frames. It is not a test score and can't be compared with Split B's.
+
+## 2026-12-24: The Split B model replaces the placeholder
+- **Now in `models/model.json`:** `yolo11n-boat-modd2`, version 1.0.0, 640 px, NMS 0.50, confidence 0.15.
+- **The COCO model stays in `models/`,** because it is the baseline row of the results table.
+- **Cost:** the product now misses ordinary boats that the placeholder found, see the next entry.
+
+## 2026-12-24: Problem: our model finds nothing in our two samples
+- **Seen:** no boxes on `samples/fishing_boat.jpg`, and none in all 240 frames of `samples/harbour_ships.mp4`. The COCO model finds the fishing boat with a score of 0.926.
+- **Not a pipeline fault:** on 21 validation frames the API and `detector/` give the same 15 boxes.
+- **Not the threshold:** the highest score for any box on the photo is 0.008, and no box fits the boat. Lowering the confidence can't fix it.
+- **Not only size:** we shrank the photo from 264 px to 16 px for the boat (at the model's input). Our model never found it, at any size. COCO always gave it at least 0.27.
+- **Split A's model misses it too.** So the likely cause is the training data: a few MODD2 recordings from one area, with few different boats. Training on only those probably made the model forget the general boats it knew from COCO. We have not proved this.
+- **From one-off checks,** not saved in `results/`. The test set was not used.
+- **Options, for Jacob to decide before any test score:** keep the model and say this openly, or train A and B again with COCO's boat pictures added to both.

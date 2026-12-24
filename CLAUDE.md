@@ -146,7 +146,7 @@ Done when: `docker compose up` works and the parity test passes.
 
 ## Status (update at the end of every session)
 
-Last updated: Thu 24 Dec 2026, 11 AM IST. Reasons and costs of every decision are in `docs/decisions.md`.
+Last updated: Thu 24 Dec 2026, 1:30 PM IST. Reasons and costs of every decision are in `docs/decisions.md`.
 
 **Plan**
 - 24 Dec, 2 PM: Jacob makes the final dataset choice. MODD v1 if it has arrived, otherwise MODD2. No test score before that.
@@ -157,7 +157,7 @@ Last updated: Thu 24 Dec 2026, 11 AM IST. Reasons and costs of every decision ar
 - MODD2 is the fallback. Every 4th left-camera frame. Always write "MODD2", never "MODD", for it.
 - MODD2 Split B is **frozen**, never change it after seeing scores: train kope67 + kope81 (1,944 frames), val kope82 (324), test kope71 + kope75 (671). Report the test groups `new_place` and `harbour_seen_in_training` separately.
 - Input size **640 px** and **40 epochs** for A and B. Batch 16, seed 0, AdamW 0.002, no early stop.
-- NMS limit **0.50** for all four table rows, already set in `models/model.json`. Default confidence **0.15**, which goes in together with the trained model. The placeholder still has 0.25.
+- NMS limit **0.50** for all four table rows, and default confidence **0.15**. Both are set in `models/model.json`.
 - If we switch to MODD v1, tune NMS and confidence again on its validation set.
 
 **Done**
@@ -168,10 +168,12 @@ Last updated: Thu 24 Dec 2026, 11 AM IST. Reasons and costs of every decision ar
 - **The test set has not been scored by any model, the baseline included.**
 - Tests on 23 Dec: 103 passed, 1 skipped (waits for MODD v1's splits).
 
-**Not done: Split A.** Colab was still blocked on the morning of 24 Dec, so `training/train_kaggle.ipynb` trains it on Kaggle (built and rehearsed on a CPU, not yet run on Kaggle). Ask Jacob how it went.
-- Trial first (`TRIAL = True`), then `TRIAL = False` with *Save Version > Save & Run All*. It clones the repo from GitHub, so push first.
-- It saves `boat_modd2_split_a_640.pt`, `.onnx`, `_results.csv`, `_args.yaml`, `_curves.png` and `_versions.json`. Files starting with `TRIAL_` are worthless.
-- If the PyTorch version isn't 2.14.1 (Split B's), the README must say so.
+**Split A is trained** (Kaggle, 24 Dec): torch 2.11.0, Split B used 2.14.1 on Colab, all other settings equal. The README must say so. Files are in `data/boat_modd2_split_a_640*`, the CSV and curves also in `results/modd2/`.
+- **Missing:** the Kaggle notebook with its outputs. It was not in Downloads (`results.zip` there has no notebook). When Jacob brings it, check it for tokens, emails and private links, then save it as `training/train_modd2_split_a.ipynb`.
+
+**The product runs the Split B model** (`yolo11n-boat-modd2` 1.0.0). The README draft still says placeholder: fix it once the dataset is confirmed.
+
+**Open problem, Jacob decides before any test score:** the model finds nothing in our two samples (see `docs/decisions.md`, 24 Dec). Either keep it and say so, or train A and B again with COCO's boat pictures added to both.
 
 **MODD v1 download**
 - Not here as of 24 Dec, 10:55 AM. The server (`vision.fe.uni-lj.si`) still times out and RSKD has sent no copy. Never use a Kaggle copy.
@@ -187,8 +189,8 @@ mv modd_dataset1.0.zip.part modd_dataset1.0.zip
 ```
 
 **Next steps with MODD2**
-1. Jacob confirms the dataset at 2 PM and brings the Split A files from Kaggle's Output tab, and from Drive `boat/export/MODD2`: `boat_modd2_split_b_640.pt`. `.pt` and `.onnx` files go in `data/`, logs, curves and versions in `training/logs/`. Save the Kaggle notebook with its outputs, after checking it for tokens, emails and private links. The curves for Split B come from `training/train_modd2_split_b.ipynb`.
-2. Put `boat_modd2_split_b_640.onnx` in `models/` and change `models/model.json` (name, version, file, `class_ids` [0], `placeholder` false, note). No test edits needed.
+1. Jacob confirms the dataset at 2 PM and brings `boat_modd2_split_b_640.pt` from Drive `boat/export/MODD2` (goes in `data/`). The curves for Split B come from `training/train_modd2_split_b.ipynb`.
+2. Jacob decides about the open problem above.
 3. Before any test score: `python -m scripts.tune --data data/modd2 --model models/<file>.onnx --iou-threshold 0.5 --confidence 0.15 --apply`. It overwrites `results/modd2/tune.json`, so check that the numbers match `tune_nms_0.50.json`.
 4. Score the four rows once each with `scripts.evaluate`: COCO baseline, A, B, B as ONNX. Then `benchmark` (all four in the same place), `find_failures`, `nearest_frames`.
 5. README, once the dataset is confirmed: cite Bovcon et al. 2018 for MODD2, and give the container commands for `.pt` rows. MODD2 states no licence, so none of its frames go in the repo, failure images included, until Jacob settles that.
@@ -207,4 +209,4 @@ mv modd_dataset1.0.zip.part modd_dataset1.0.zip
 - All tests: `docker build --target test -f service/Dockerfile -t boat-tests .`, then `docker run --rm boat-tests`.
 - Port 8080 is used by another project (FieldOps), so start with `BOAT_PORT=8090`. Don't stop other projects' containers.
 - The Colab repo clone needs the `GH_TOKEN` secret while the repo is private. Never put the token in a cell.
-- The placeholder is the stock COCO YOLO11n, for testing the pipeline only. Never report it as our trained model.
+- `models/yolo11n_coco.onnx` is the stock COCO model, kept for the baseline row. Never report it as our trained model.
