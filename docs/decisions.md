@@ -345,7 +345,7 @@ Scored after the tag `model-2.0.0` was pushed. NMS 0.30, counts at confidence 0.
 ## 2026-12-24: Why the model finds fewer 16-32 px obstacles than 8-16 px ones
 From `results/modd2/miss_check.json`. Diagnosis only, nothing was changed.
 - **One boat causes it.** A low grey boat in `kope75-00-00021500-00022160` has 108 of the 223 labels in this group, and 75 of the 96 misses. Without it, 94 of 115 are found (82%), more than the 71% at 8-16 px.
-- **Likely cause, from the pictures:** its grey hull has little contrast with the water and shore behind it. The model often sees it, but with a score under 0.10. Not proved.
+- **First guess, wrong:** we wrote that its hull has little contrast with the background. Measured later the same day, that is not true, see "Causes of the five failures" below. The model often sees it, but with a score under 0.10.
 - **Lesson:** the same object in many frames counts many times, so these percentages describe a few objects, not hundreds.
 
 ## 2026-12-24: Why 45 ms in the container and 28 ms in the size comparison
@@ -359,3 +359,17 @@ From `results/modd2/timing_check.json`. The network is the same size, so the mod
 - **ONNX model, 1 thread, same container and run as the table:** median 83.3 ms, p95 89.4 ms, 0.0837 CPU seconds per frame (`results/modd2/benchmark/onnx_b.json`).
 - **Cores:** 20 cameras x 10 frames = 200 frames per second. 200 x 0.0837 = 16.7, so 17 fully busy cores before any headroom.
 - **Too hopeful as it is:** we timed one core working alone. With all cores busy each gets slower, and this laptop mixes fast and slow cores. Reading and decoding the video is not included.
+
+## 2026-12-24: Causes of the five failures, checked
+Jacob chose numbers 1, 6, 7, 9 and 11 of the 12 candidates. Write-up in `results/modd2/failures.md`, numbers in `failure_checks.json`.
+
+| Failure | Idea | Verdict |
+|---|---|---|
+| Wooden post | not in the training labels | Supported. Posts are even visible in training without a box |
+| Grey boat | blends into the background | **Not supported.** It stands out slightly more than others, but looks flat inside and is shown small |
+| Tiny object | too small at 640 px | Partly. A full-size crop helps the sequence (0 to 17 of 23), but not this object reliably |
+| Dark water | reflection of the person on the pier | Supported |
+| Whole-frame box | tilted horizon | Supported, but tilt alone does not always cause it |
+
+- **Limits:** the crops were centred on objects we already knew, so tiles in real use would do worse. Changing the pixels shows what the model reacts to, not why training made it so.
+- **Nothing was changed.** These are test frames, so using them to tune would spoil the score.

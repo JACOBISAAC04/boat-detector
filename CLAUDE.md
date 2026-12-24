@@ -177,8 +177,8 @@ Last updated: Thu 24 Dec 2026, evening IST. Reasons and costs of every decision 
 **The product runs the new B** (`yolo11n-boat-modd2-coco` 2.0.0, NMS 0.30, confidence 0.10). Tests, both samples and bad inputs were checked on port 8090.
 
 **Next steps**
-1. Jacob picks five of the 12 failures in `data/failures/modd2/12_candidates.jpg` and writes the captions. MODD2 frames stay out of the repo until the authors give permission (his decision), so the README describes the failures without pictures.
-2. README (results are filled in): the two *To write* sections, MODD2 paths in the commands, cite Bovcon et al. 2018 and Lin et al. 2014 (COCO), COCO's licence, the extra data, container commands for `.pt` rows. MODD2 states no licence, so none of its frames go in the repo, failure images included, until the authors give permission.
+1. Jacob rewrites the captions in `results/modd2/failures.md` in his own words (failures 1, 6, 7, 9, 11, causes checked). Pictures are in `data/failures/modd2/final/`. MODD2 frames stay out of the repo until the authors give permission.
+2. README (results are filled in): the *To write* section (one decision and its cost), MODD2 paths in the commands, cite Bovcon et al. 2018 and Lin et al. 2014 (COCO), COCO's licence, the extra data, container commands for `.pt` rows. MODD2 states no licence, so none of its frames go in the repo, failure images included, until the authors give permission.
 
 **Scaling question 1:** 0.0837 CPU seconds per frame with 1 thread (83.3 ms), so 16.7 busy cores for 200 frames per second, before headroom. Details in `docs/decisions.md`.
 
