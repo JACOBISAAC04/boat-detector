@@ -2,7 +2,7 @@
 
 Upload a photo or a clip of up to 20 seconds. Get back boxes around boats, buoys and other obstacles, as JSON and as an annotated copy. It runs on an ordinary laptop CPU.
 
-> **Draft.** The product runs our own model, trained on MODD2 plus 1,000 COCO boat photos. The results below have not been measured yet.
+> **Draft.** Results are final. The sections marked *To write* are not done yet.
 
 ## Run it
 
@@ -28,16 +28,35 @@ Any form field name works, and so does the raw file as the request body. Add `?c
 
 ## Results
 
+**The number to trust is Split B: 0.703 mAP50.** Its test frames come from two whole recordings that training never saw, which is closest to using the detector on a new day. Split A scores 0.855, but its random test frames are near copies of training frames: for 93% of them the most similar training frame is from the same sequence, typically 8 video frames away. In Split B that is 0%. On the nine sequences of the Split B test, model A finds 120 of the 123 obstacles in its test frames, model B 376 of 654.
+
 | Model | Split | mAP50 | ms per frame (CPU) |
 |---|---|---|---|
-| COCO baseline, no training | B | | |
-| Your model | A (random frames) | | |
-| Your model | B (whole sequences) | | |
-| Your model, ONNX | B (whole sequences) | | |
+| COCO baseline, no training | B | 0.412 | 44 |
+| Your model | A (random frames) | 0.855 | 49 |
+| Your model | B (whole sequences) | 0.703 | 53 |
+| Your model, ONNX | B (whole sequences) | 0.703 | 45 |
 
-Computer: *to be filled from `results/benchmark/`*
+Timed on an Intel Core Ultra 7 155H, all four in the same Linux container: median of 200 frames, default threads, with preprocessing and NMS. The baseline and the last row use ONNX Runtime, the middle two PyTorch. With 1 thread the ONNX model takes 83 ms.
 
-**The number to trust is Split B.** *To write once measured: the score on unseen sequences, the gap to Split A and why, and how noisy two test sequences make it.*
+**Data:** MODD's server was down, so this is its successor **MODD2**, every 4th left-camera frame. Both of our models also trained on 1,000 COCO boat photos.
+
+At the product's confidence (0.10), on the Split B test:
+
+| | mAP50 | Obstacles found | False alarms on water / above it |
+|---|---|---|---|
+| New place (348 frames) | 0.809 | 199 of 316 | 10 / 5 |
+| Harbour also seen in training, another day (323 frames) | 0.614 | 177 of 338 | 36 / 28 |
+| All | 0.703 | 376 of 654 | 46 / 33 |
+| *COCO baseline, all* | 0.412 | 321 of 654 | 35 / 878 |
+
+| Obstacle size at the model's 640 px input | under 8 px | 8-16 px | 16-32 px | over 32 px |
+|---|---|---|---|---|
+| Found | 28 of 142 | 74 of 104 | 127 of 223 | 147 of 185 |
+
+- **The score is noisy.** It rests on two recordings, and single sequences range from 0.12 to 1.00.
+- **The baseline finds more in the new place** (258 of 316), but with 185 false alarms against our 15.
+- **Extra, without the COCO photos:** 0.865 on Split A and 0.475 on Split B.
 
 ## One decision and what it cost
 

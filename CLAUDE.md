@@ -165,7 +165,7 @@ Last updated: Thu 24 Dec 2026, evening IST. Reasons and costs of every decision 
 - MODD2: data in `data/modd2`, labels checked, `data/modd2_sampled.zip` packed (also in Drive `boat/`).
 - MODD2 Split B trained on Colab at 640 and 960 px (`training/train_modd2_split_b.ipynb`). Models: `data/boat_modd2_split_b_640.onnx` and `_960.onnx`, not in git.
 - Validation only (kope82): `results/modd2/compare_sizes.json`, `tune.json`, `tune_nms_0.50.json`. At 640 px and NMS 0.50, mAP50 is 0.735 and confidence 0.15 finds 215 of 308 obstacles with 64 false alarms.
-- **The test set has not been scored by any model, the baseline included.**
+- **The test sets are scored, once** (24 Dec, after the tag `model-2.0.0`): baseline 0.412, A 0.855, B 0.703, B as ONNX 0.703. Without COCO: A 0.865, B 0.475. Never score again, never tune on it. Numbers in `results/modd2/eval/`, `eval_extra/`, `benchmark/`, `nearest_frames.json`.
 - Tests on 24 Dec: 109 passed in Docker, 1 skipped (waits for MODD v1's splits).
 - COCO lists in `splits/coco/` (names and boxes only). Photos are in `data/coco/`, never commit them. `results/modd2/general_check.json` has the stock and current B models.
 
@@ -177,8 +177,8 @@ Last updated: Thu 24 Dec 2026, evening IST. Reasons and costs of every decision 
 **The product runs the new B** (`yolo11n-boat-modd2-coco` 2.0.0, NMS 0.30, confidence 0.10). Tests, both samples and bad inputs were checked on port 8090.
 
 **Next steps**
-1. Score the four rows once each with `scripts.evaluate`: COCO baseline, A, B, B as ONNX. A and B are `data/boat_modd2_coco_split_{a,b}_640.pt`, in the Linux container. Then `benchmark` (all four in the same place), `find_failures`, `nearest_frames`.
-2. README: MODD2 and why not MODD, cite Bovcon et al. 2018 and Lin et al. 2014 (COCO), COCO's licence, the extra data, container commands for `.pt` rows. MODD2 states no licence, so none of its frames go in the repo, failure images included, until Jacob settles that.
+1. Jacob picks five of the 12 failures in `data/failures/modd2/12_candidates.jpg` and writes the captions, and settles whether MODD2 frames may be shown.
+2. README (results are filled in): the two *To write* sections, MODD2 paths in the commands, cite Bovcon et al. 2018 and Lin et al. 2014 (COCO), COCO's licence, the extra data, container commands for `.pt` rows. MODD2 states no licence, so none of its frames go in the repo, failure images included, until Jacob settles that.
 
 **What to report for MODD2:** mAP50 is the main score. Also recall by real size at the model's input, the two test groups, and false alarms mostly above the water line (moored boats are often unlabelled).
 

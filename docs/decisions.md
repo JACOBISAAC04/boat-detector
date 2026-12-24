@@ -313,3 +313,27 @@ One-off checks, not saved in `results/`, and not used for the rule or the sugges
 - **Sanity check on the 121 COCO photos** (one-off, not saved in `results/`): 175 of 424 boats found with 228 false alarms, against 159 and 170 at 0.50 and 0.15. Still well above the 63 the rule asked for.
 - **Now in the product:** `models/model.json` has `yolo11n-boat-modd2-coco`, version 2.0.0. The major number went up because the training data changed. The old model is out of `models/` but stays in git history.
 - **Frozen:** the model, both settings and the splits don't change after the first test score.
+
+## 2026-12-24: The test scores (scored once, nothing changes after this)
+Scored after the tag `model-2.0.0` was pushed. NMS 0.30, counts at confidence 0.10. From `results/modd2/eval/`, `eval_extra/`, `benchmark/` and `nearest_frames.json`.
+
+| Model | Split | mAP50 | Found | False alarms on water / above | ms, default threads | ms, 1 thread |
+|---|---|---|---|---|---|---|
+| COCO baseline | B | 0.412 | 321 of 654 | 35 / 878 | 44 | 82 |
+| New A | A | 0.855 | 1,189 of 1,366 | 141 / 79 | 49 | 92 |
+| New B | B | 0.703 | 376 of 654 | 46 / 33 | 53 | 96 |
+| New B, ONNX | B | 0.703 | 376 of 654 | 46 / 33 | 45 | 83 |
+| *Extra: first A, no COCO* | A | 0.865 | 1,199 of 1,366 | 154 / 51 | | |
+| *Extra: first B, no COCO* | B | 0.475 | 297 of 654 | 48 / 83 | | |
+
+- **A against B:** 93.1% of Split A's test frames have their nearest training frame in the same sequence, with a median of 8 video frames between them. For Split B it is 0%. On the same nine sequences, A finds 120 of 123 obstacles (its test has only 139 of those frames) and B 376 of 654.
+- **Not caused by obstacle size:** A's test has more tiny obstacles (646 of 1,366 under 8 px, B's 142 of 654), which makes it harder, and A still scores higher.
+- **The new place is not harder here:** 0.809 there, 0.614 in the harbour that training has seen. The harbour group holds 138 of the 142 tiniest obstacles. The stock model also does much better in the new place (0.790, against 0.109), so its obstacles look easier.
+- **COCO photos:** they fit with a much better B (0.475 to 0.703) and a slightly lower A (0.865 to 0.855). Not proof: the first B also used another PyTorch version, it is one run each, and we saw no such gain on validation (0.735 and 0.732).
+- **Against us:** at confidence 0.10 the stock model finds 258 of 316 in the new place and ours 199. It pays with 185 false alarms there, ours has 15.
+- **Speed:** all four one after another in the same Linux container on an Intel Core Ultra 7 155H, 200 frames each. The `.pt` rows run in PyTorch and the others in ONNX Runtime. Not comparable with the 28 ms measured earlier on Windows.
+- **Extras used the `.onnx` files,** because the first B's `.pt` file is not on the laptop.
+
+## 2026-12-24: Twelve failure candidates, picked for variety
+- `find_failures.py` ranks misses by area, so it never lists tiny ones, although 114 of the 278 misses are under 8 px. One was added by hand (number 7).
+- The list is in `results/modd2/failure_candidates.json`. The pictures stay in `data/failures/modd2/`, because MODD2 states no licence.
