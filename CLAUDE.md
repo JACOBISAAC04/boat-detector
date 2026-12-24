@@ -146,19 +146,19 @@ Done when: `docker compose up` works and the parity test passes.
 
 ## Status (update at the end of every session)
 
-Last updated: Thu 24 Dec 2026, 1:30 PM IST. Reasons and costs of every decision are in `docs/decisions.md`.
+Last updated: Thu 24 Dec 2026, 2 PM IST. Reasons and costs of every decision are in `docs/decisions.md`.
 
 **Plan**
-- 24 Dec, 2 PM: Jacob makes the final dataset choice. MODD v1 if it has arrived, otherwise MODD2. No test score before that.
+- 24 Dec: train A and B again with COCO boats, choose old or new, tune. No test score before that.
 - 25 Dec: results, failures, README, then Jacob studies.
 - 26 Dec: fresh-clone test, scaling answers, video, submit by 8 PM.
 
 **Decided by Jacob (don't reopen)**
-- MODD2 is the fallback. Every 4th left-camera frame. Always write "MODD2", never "MODD", for it.
+- MODD2 is the **final dataset**. The MODD v1 retry is stopped, don't start it again. Every 4th left-camera frame. Always write "MODD2", never "MODD", for it.
 - MODD2 Split B is **frozen**, never change it after seeing scores: train kope67 + kope81 (1,944 frames), val kope82 (324), test kope71 + kope75 (671). Report the test groups `new_place` and `harbour_seen_in_training` separately.
 - Input size **640 px** and **40 epochs** for A and B. Batch 16, seed 0, AdamW 0.002, no early stop.
 - NMS limit **0.50** for all four table rows, and default confidence **0.15**. Both are set in `models/model.json`.
-- If we switch to MODD v1, tune NMS and confidence again on its validation set.
+- **Train A and B again with 1,000 COCO boat photos in both train parts.** Use the new B only if it finds at least 0.10 more recall on the 121 COCO val photos (63 of 424, the current one finds 20) and loses at most 0.02 mAP50 on kope82 (0.715 or more, now 0.735). A follows B. Rules in `docs/decisions.md`, don't change them after seeing scores.
 
 **Done**
 - The whole product, the scripts, the Colab notebook and a README draft (results empty).
@@ -166,45 +166,30 @@ Last updated: Thu 24 Dec 2026, 1:30 PM IST. Reasons and costs of every decision 
 - MODD2 Split B trained on Colab at 640 and 960 px (`training/train_modd2_split_b.ipynb`). Models: `data/boat_modd2_split_b_640.onnx` and `_960.onnx`, not in git.
 - Validation only (kope82): `results/modd2/compare_sizes.json`, `tune.json`, `tune_nms_0.50.json`. At 640 px and NMS 0.50, mAP50 is 0.735 and confidence 0.15 finds 215 of 308 obstacles with 64 false alarms.
 - **The test set has not been scored by any model, the baseline included.**
-- Tests on 23 Dec: 103 passed, 1 skipped (waits for MODD v1's splits).
+- Tests on 24 Dec: 109 passed in Docker, 1 skipped (waits for MODD v1's splits).
+- COCO lists in `splits/coco/` (names and boxes only). Photos are in `data/coco/`, never commit them. `results/modd2/general_check.json` has the stock and current B models.
 
 **Split A is trained** (Kaggle, 24 Dec): torch 2.11.0, Split B used 2.14.1 on Colab, all other settings equal. The README must say so. Files are in `data/boat_modd2_split_a_640*`, the CSV and curves also in `results/modd2/`.
 - **Missing:** the Kaggle notebook with its outputs. It was not in Downloads (`results.zip` there has no notebook). When Jacob brings it, check it for tokens, emails and private links, then save it as `training/train_modd2_split_a.ipynb`.
 
 **The product runs the Split B model** (`yolo11n-boat-modd2` 1.0.0). The README draft still says placeholder: fix it once the dataset is confirmed.
 
-**Open problem, Jacob decides before any test score:** the model finds nothing in our two samples (see `docs/decisions.md`, 24 Dec). Either keep it and say so, or train A and B again with COCO's boat pictures added to both.
+**Running now: training with COCO boats** on Kaggle, `training/train_kaggle_coco.ipynb` (rehearsed on a CPU only). Ask Jacob how it went. It saves `boat_modd2_coco_split_b_640*` and `boat_modd2_coco_split_a_640*`.
 
-**MODD v1 download**
-- Not here as of 24 Dec, 10:55 AM. The server (`vision.fe.uni-lj.si`) still times out and RSKD has sent no copy. Never use a Kaggle copy.
-- It saves to `data/modd_dataset1.0.zip`. While downloading, the name ends in `.part`. The latest error is in `data/last_error.txt`.
-- **Is the retry alive?** It tries every 5 minutes, so `last_error.txt` should be under about 6 minutes old. During a real download, the `.part` file grows instead. It may stop when the Claude session closes. Never run two at once.
-- To start it, run this in Git Bash as a background task:
-
-```
-cd "/d/boat detector/data" || exit 1
-U=https://vision.fe.uni-lj.si/RESEARCH/modd/modd_dataset1.0.zip
-until curl -fsSL --connect-timeout 10 --speed-limit 1000 --speed-time 60 -C - -o modd_dataset1.0.zip.part "$U" 2>last_error.txt; do sleep 300; done
-mv modd_dataset1.0.zip.part modd_dataset1.0.zip
-```
-
-**Next steps with MODD2**
-1. Jacob confirms the dataset at 2 PM and brings `boat_modd2_split_b_640.pt` from Drive `boat/export/MODD2` (goes in `data/`). The curves for Split B come from `training/train_modd2_split_b.ipynb`.
-2. Jacob decides about the open problem above.
-3. Before any test score: `python -m scripts.tune --data data/modd2 --model models/<file>.onnx --iou-threshold 0.5 --confidence 0.15 --apply`. It overwrites `results/modd2/tune.json`, so check that the numbers match `tune_nms_0.50.json`.
-4. Score the four rows once each with `scripts.evaluate`: COCO baseline, A, B, B as ONNX. Then `benchmark` (all four in the same place), `find_failures`, `nearest_frames`.
-5. README, once the dataset is confirmed: cite Bovcon et al. 2018 for MODD2, and give the container commands for `.pt` rows. MODD2 states no licence, so none of its frames go in the repo, failure images included, until Jacob settles that.
-
-**Next steps with MODD v1, if it arrives and Jacob picks it**
-1. `python -m scripts.prepare_data --data data/modd --inspect`, compare with "Guesses about MODD's gt.mat" in `docs/decisions.md`, prepare, Jacob checks 20 pictures, Jacob fills in `splits/split_b_config.json`.
-2. Set `approved` to true, run `python -m scripts.make_splits --data data/modd`, commit, push.
-3. In the notebook set `DATASET = "MODD"`, put the zip in Drive `boat/`, train B and A, tune again, then as above.
+**Next steps**
+1. Jacob puts those files in `data/`, and brings the notebook with its outputs (check it for tokens, emails and private links, save it as `training/train_modd2_coco.ipynb`).
+2. `python -m scripts.general_check --data data/modd2 --stock models/yolo11n_coco.onnx --old models/boat_modd2_split_b_640.onnx --new data/boat_modd2_coco_split_b_640.onnx`. It applies the rule. Takes about 5 minutes.
+3. If new: replace the model in `models/` and `models/model.json` (keep a copy of the old one's `tune.json` numbers), run `scripts.tune` on kope82, Jacob chooses, `--apply`. If old: also get `boat_modd2_split_b_640.pt` from Drive `boat/export/MODD2`, and the README must name both torch versions (A 2.11.0, B 2.14.1).
+4. Check both samples on port 8090.
+5. Score the four rows once each with `scripts.evaluate`: COCO baseline, A, B, B as ONNX. Then `benchmark` (all four in the same place), `find_failures`, `nearest_frames`.
+6. README: MODD2 and why not MODD, cite Bovcon et al. 2018 and Lin et al. 2014 (COCO), COCO's licence, the extra data, container commands for `.pt` rows. MODD2 states no licence, so none of its frames go in the repo, failure images included, until Jacob settles that.
 
 **What to report for MODD2:** mAP50 is the main score. Also recall by real size at the model's input, the two test groups, and false alarms mostly above the water line (moored boats are often unlabelled).
 
 **Practical**
 - Scripts choose their folders from the dataset: `splits/modd2`, `results/modd2`, `data/checks/modd2`.
 - `.onnx` models run in `.venv-train\Scripts\python`. Windows Smart App Control blocks PyTorch, so `.pt` files need Linux: `docker build -t boat-tools - < training/export.Dockerfile` (Git Bash), then `docker run --rm -v "${PWD}:/work" boat-tools python -m scripts.evaluate ...`. Never turn Smart App Control off.
+- Docker has 15 GB of memory, shared with FieldOps and Bullseye. Run one training container at a time, with `--memory 5g`: two at once crashed Docker on 24 Dec.
 - Docker and Windows speeds can't be compared (`in_docker` is saved in each result). Run nothing else while timing: a busy laptop once made 960 px look faster than 640 px.
 - All tests: `docker build --target test -f service/Dockerfile -t boat-tests .`, then `docker run --rm boat-tests`.
 - Port 8080 is used by another project (FieldOps), so start with `BOAT_PORT=8090`. Don't stop other projects' containers.
