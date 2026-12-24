@@ -1,10 +1,10 @@
 {
-  "name": "yolo11n-coco",
-  "version": "placeholder-1",
-  "placeholder": true,
-  "note": "Placeholder: the stock COCO model, looking only for its 'boat' class. It has not been trained on our data.",
-  "file": "yolo11n_coco.onnx",
-  "class_ids": [8],
-  "confidence": 0.25,
+  "name": "yolo11n-boat-modd2",
+  "version": "1.0.0",
+  "placeholder": false,
+  "note": "YOLO11n at 640 px, trained for 40 epochs on MODD2 Split B (whole recordings). One class: obstacle.",
+  "file": "boat_modd2_split_b_640.onnx",
+  "class_ids": [0],
+  "confidence": 0.15,
   "iou_threshold": 0.5
 }
