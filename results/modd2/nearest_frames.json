@@ -1,0 +1,16 @@
+{
+  "dataset": "MODD2",
+  "measure": "average grey difference (0-255) between 64x48 copies; lower is more alike",
+  "split_a": {
+    "test_frames": 671,
+    "median_difference": 4.765950679779053,
+    "nearest_is_same_sequence_percent": 93.1,
+    "median_frames_apart_when_same_sequence": 8.0
+  },
+  "split_b": {
+    "test_frames": 671,
+    "median_difference": 16.2392578125,
+    "nearest_is_same_sequence_percent": 0.0,
+    "median_frames_apart_when_same_sequence": null
+  }
+}

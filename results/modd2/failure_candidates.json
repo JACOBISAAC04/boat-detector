@@ -1,0 +1,186 @@
+{
+  "model": "boat_modd2_coco_split_b_640.onnx",
+  "note": "Picked by Claude for variety, not by severity. No pictures in the repo.",
+  "candidates": [
+    {
+      "number": 1,
+      "what": "MISS: close wooden post",
+      "frame": "kope75-00-00062200-00062500/images/00062392L.jpg",
+      "type": "miss",
+      "kind": "large",
+      "box": [
+        1029.767883211679,
+        310.90851581508514,
+        1172.029197080292,
+        822.1153284671533
+      ],
+      "hint": "nothing found here, even at the lowest confidence",
+      "size": "142x511 px"
+    },
+    {
+      "number": 2,
+      "what": "MISS: post, box covers only the lower half",
+      "frame": "kope75-00-00062200-00062500/images/00062316L.jpg",
+      "type": "miss",
+      "kind": "large",
+      "box": [
+        786.1883211678829,
+        434.2486618004866,
+        850.5484184914839,
+        642.5484184914842
+      ],
+      "hint": "a box is there, but it overlaps only 0.33",
+      "size": "64x208 px"
+    },
+    {
+      "number": 3,
+      "what": "MISS: clear motorboat at the frame edge",
+      "frame": "kope75-00-00013780-00014195/images/00014168L.jpg",
+      "type": "miss",
+      "kind": "large",
+      "box": [
+        1.2102189781022048,
+        482.7970802919708,
+        188.00729927007302,
+        571.2778588807786
+      ],
+      "hint": "seen, but its score 0.01 is under 0.1",
+      "size": "187x88 px"
+    },
+    {
+      "number": 4,
+      "what": "MISS: dark pier corner at the frame edge",
+      "frame": "kope75-00-00021500-00022160/images/00022080L.jpg",
+      "type": "miss",
+      "kind": "small",
+      "box": [
+        1223.0,
+        512.0,
+        1275.0,
+        613.0
+      ],
+      "hint": "seen, but its score 0.01 is under 0.1",
+      "size": "52x101 px"
+    },
+    {
+      "number": 5,
+      "what": "MISS: boat behind a person",
+      "frame": "kope75-00-00013780-00014195/images/00013936L.jpg",
+      "type": "miss",
+      "kind": "large",
+      "box": [
+        1015.661800486618,
+        484.06034063260336,
+        1110.7897810218979,
+        525.007299270073
+      ],
+      "hint": "nothing found here, even at the lowest confidence",
+      "size": "95x41 px"
+    },
+    {
+      "number": 6,
+      "what": "MISS: grey ship against grey hills",
+      "frame": "kope75-00-00021500-00022160/images/00022060L.jpg",
+      "type": "miss",
+      "kind": "large",
+      "box": [
+        503.0,
+        515.0,
+        588.0,
+        544.0
+      ],
+      "hint": "seen, but its score 0.00 is under 0.1",
+      "size": "85x29 px"
+    },
+    {
+      "number": 7,
+      "what": "MISS: tiny object on the horizon",
+      "frame": "kope71-01-00011800-00012000/images/00011836L.jpg",
+      "type": "miss",
+      "kind": "large",
+      "box": [
+        669.0,
+        574.7970802919707,
+        681.6014598540145,
+        591.0
+      ],
+      "hint": "seen, but its score 0.01 is under 0.1",
+      "size": "13x16 px"
+    },
+    {
+      "number": 8,
+      "what": "FALSE ALARM: a boat, but it has no label",
+      "frame": "kope75-00-00013780-00014195/images/00013780L.jpg",
+      "type": "false_alarm",
+      "kind": "",
+      "box": [
+        120.20657476186751,
+        519.9193868637085,
+        180.90259680747985,
+        555.4153512954712
+      ],
+      "hint": "no labelled obstacle here, mostly above the water line: maybe a moored boat without a label",
+      "size": "61x35 px"
+    },
+    {
+      "number": 9,
+      "what": "FALSE ALARM: dark reflection on the water",
+      "frame": "kope75-00-00021500-00022160/images/00021812L.jpg",
+      "type": "false_alarm",
+      "kind": "",
+      "box": [
+        603.6983116149902,
+        566.7394875526428,
+        628.6301198959351,
+        612.3019738197327
+      ],
+      "hint": "no labelled obstacle here",
+      "size": "25x46 px"
+    },
+    {
+      "number": 10,
+      "what": "FALSE ALARM: light patch in the sky",
+      "frame": "kope71-01-00011800-00012000/images/00011916L.jpg",
+      "type": "false_alarm",
+      "kind": "",
+      "box": [
+        0.10947833061218261,
+        117.35601711273193,
+        33.68887116909027,
+        154.1862582206726
+      ],
+      "hint": "no labelled obstacle here, mostly above the water line: maybe a moored boat without a label",
+      "size": "34x37 px"
+    },
+    {
+      "number": 11,
+      "what": "FALSE ALARM: box around the whole frame",
+      "frame": "kope71-01-00011520-00011800/images/00011608L.jpg",
+      "type": "false_alarm",
+      "kind": "",
+      "box": [
+        0.0,
+        16.453285932540894,
+        1268.553113937378,
+        945.718244934082
+      ],
+      "hint": "no labelled obstacle here, mostly above the water line: maybe a moored boat without a label",
+      "size": "1269x929 px"
+    },
+    {
+      "number": 12,
+      "what": "FALSE ALARM: bright strip of shore",
+      "frame": "kope71-01-00014337-00014547/images/00014417L.jpg",
+      "type": "false_alarm",
+      "kind": "",
+      "box": [
+        234.98490736484527,
+        601.2364660263062,
+        331.61519565582273,
+        624.5118089675904
+      ],
+      "hint": "no labelled obstacle here, mostly above the water line: maybe a moored boat without a label",
+      "size": "97x23 px"
+    }
+  ]
+}

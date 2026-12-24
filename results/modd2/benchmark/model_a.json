@@ -1,0 +1,28 @@
+{
+  "dataset": "MODD2",
+  "model": "boat_modd2_coco_split_a_640.pt",
+  "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+  "logical_cpus": 22,
+  "in_docker": true,
+  "system": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+  "python": "3.11.18",
+  "image_size": "1278x958",
+  "different_images": 52,
+  "includes": "letterbox, model, NMS, mapping back. Not reading the file or drawing.",
+  "results": [
+    {
+      "threads": "default",
+      "runs": 200,
+      "median_ms": 49.24298299920338,
+      "p95_ms": 60.08361340263946,
+      "cpu_seconds_per_frame": 0.54768101276
+    },
+    {
+      "threads": 1,
+      "runs": 200,
+      "median_ms": 92.16735300287837,
+      "p95_ms": 100.41550579881005,
+      "cpu_seconds_per_frame": 0.0928198968400001
+    }
+  ]
+}

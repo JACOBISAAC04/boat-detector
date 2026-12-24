@@ -1,0 +1,28 @@
+{
+  "dataset": "MODD2",
+  "model": "yolo11n_coco.onnx",
+  "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+  "logical_cpus": 22,
+  "in_docker": true,
+  "system": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+  "python": "3.11.18",
+  "image_size": "1278x958",
+  "different_images": 52,
+  "includes": "letterbox, model, NMS, mapping back. Not reading the file or drawing.",
+  "results": [
+    {
+      "threads": "default",
+      "runs": 200,
+      "median_ms": 44.34167499857722,
+      "p95_ms": 57.239598752676095,
+      "cpu_seconds_per_frame": 0.499201549215
+    },
+    {
+      "threads": 1,
+      "runs": 200,
+      "median_ms": 82.39475399932417,
+      "p95_ms": 87.70737695158459,
+      "cpu_seconds_per_frame": 0.08269123488500008
+    }
+  ]
+}
