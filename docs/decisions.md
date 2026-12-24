@@ -305,3 +305,11 @@ One-off checks, not saved in `results/`, and not used for the rule or the sugges
 - **Fishing boat photo:** found, score 0.593. The old B had nothing above 0.008, the stock model 0.926.
 - **Harbour clip, NMS 0.50 and confidence 0.15:** the sailing ship has a box in all 240 frames, the small ferry in 189. In the last 20 frames the ferry has none, and it passes behind the big ship. The old B found nothing.
 - **Still wrong:** sometimes a second, taller box around the ferry takes in the building behind it. At limit 0.50 and confidence 0.10 the photo also gets a second box on the same boat. At 0.30 it gets one.
+
+## 2026-12-24: NMS limit 0.30 and confidence 0.10 for the new B (chosen by Jacob, frozen)
+- **Reason:** a missed obstacle is worse than a false alarm. On kope82, compared with 0.50 and 0.15, this finds 8 more obstacles (211, not 203) for 9 more false alarms (70, not 61), with 4 fewer on water (20, not 24).
+- **Cost:** boats close together may merge into one box.
+- **NMS 0.30 is used for all four rows of the results table,** baseline included. This replaces the 0.50 chosen on 23 Dec. No model had been scored on the test set when it changed.
+- **Sanity check on the 121 COCO photos** (one-off, not saved in `results/`): 175 of 424 boats found with 228 false alarms, against 159 and 170 at 0.50 and 0.15. Still well above the 63 the rule asked for.
+- **Now in the product:** `models/model.json` has `yolo11n-boat-modd2-coco`, version 2.0.0. The major number went up because the training data changed. The old model is out of `models/` but stays in git history.
+- **Frozen:** the model, both settings and the splits don't change after the first test score.

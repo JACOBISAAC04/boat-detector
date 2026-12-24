@@ -157,8 +157,8 @@ Last updated: Thu 24 Dec 2026, evening IST. Reasons and costs of every decision 
 - MODD2 is the **final dataset**. The MODD v1 retry is stopped, don't start it again. Every 4th left-camera frame. Always write "MODD2", never "MODD", for it.
 - MODD2 Split B is **frozen**, never change it after seeing scores: train kope67 + kope81 (1,944 frames), val kope82 (324), test kope71 + kope75 (671). Report the test groups `new_place` and `harbour_seen_in_training` separately.
 - Input size **640 px** and **40 epochs** for A and B. Batch 16, seed 0, AdamW 0.002, no early stop.
-- NMS limit **0.50** for all four table rows, and default confidence **0.15**. Both are set in `models/model.json`.
-- **Train A and B again with 1,000 COCO boat photos in both train parts.** Use the new B only if it finds at least 0.10 more recall on the 121 COCO val photos (63 of 424, the current one finds 20) and loses at most 0.02 mAP50 on kope82 (0.715 or more, now 0.735). A follows B. Rules in `docs/decisions.md`, don't change them after seeing scores.
+- NMS limit **0.30** for all four table rows, and default confidence **0.10**, chosen for the new B. Both are set in `models/model.json`. **Model, settings and splits are frozen.**
+- **The new A and B (MODD2 plus 1,000 COCO boat photos) are used.** They passed the rule fixed before training.
 
 **Done**
 - The whole product, the scripts, the Colab notebook and a README draft (results empty).
@@ -174,17 +174,11 @@ Last updated: Thu 24 Dec 2026, evening IST. Reasons and costs of every decision 
 - Notebooks with outputs, checked for secrets: `training/train_modd2_coco.ipynb`, and `training/train_modd2_split_a.ipynb` (the first Split A run, no longer used).
 - Samples with the new B: fishing boat found (0.593), sailing ship in all 240 clip frames, small ferry in 189.
 
-**Waiting for Jacob: NMS limit and confidence for the new B.** Options are in `docs/decisions.md`. Claude suggests NMS 0.30 and confidence 0.10 (211 of 308 found, 70 false alarms). Today's 0.50 and 0.15 give 203 and 61. The limit is shared by all four table rows.
-
-**The product still runs the old Split B model** (`yolo11n-boat-modd2` 1.0.0). The README draft still says placeholder.
+**The product runs the new B** (`yolo11n-boat-modd2-coco` 2.0.0, NMS 0.30, confidence 0.10). Tests, both samples and bad inputs were checked on port 8090.
 
 **Next steps**
-1. Jacob chooses the NMS limit and confidence.
-2. Copy `data/boat_modd2_coco_split_b_640.onnx` to `models/`, update `models/model.json` (file, name, version, note, both settings), and remove the old model from `models/`. Its tuning stays in `tune.json` and `tune_nms_0.50.json`, so give `scripts.tune` its own `--results` folder.
-3. Run all tests.
-4. Check both samples on port 8090.
-5. Score the four rows once each with `scripts.evaluate`: COCO baseline, A, B, B as ONNX. Then `benchmark` (all four in the same place), `find_failures`, `nearest_frames`.
-6. README: MODD2 and why not MODD, cite Bovcon et al. 2018 and Lin et al. 2014 (COCO), COCO's licence, the extra data, container commands for `.pt` rows. MODD2 states no licence, so none of its frames go in the repo, failure images included, until Jacob settles that.
+1. Score the four rows once each with `scripts.evaluate`: COCO baseline, A, B, B as ONNX. A and B are `data/boat_modd2_coco_split_{a,b}_640.pt`, in the Linux container. Then `benchmark` (all four in the same place), `find_failures`, `nearest_frames`.
+2. README: MODD2 and why not MODD, cite Bovcon et al. 2018 and Lin et al. 2014 (COCO), COCO's licence, the extra data, container commands for `.pt` rows. MODD2 states no licence, so none of its frames go in the repo, failure images included, until Jacob settles that.
 
 **What to report for MODD2:** mAP50 is the main score. Also recall by real size at the model's input, the two test groups, and false alarms mostly above the water line (moored boats are often unlabelled).
 
