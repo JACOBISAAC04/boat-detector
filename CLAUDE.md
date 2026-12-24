@@ -168,14 +168,10 @@ Last updated: Thu 24 Dec 2026, 11 AM IST. Reasons and costs of every decision ar
 - **The test set has not been scored by any model, the baseline included.**
 - Tests on 23 Dec: 103 passed, 1 skipped (waits for MODD v1's splits).
 
-**Not done: Split A.** Colab's free GPU limit ran out on 23 Dec, and Jacob tries again on the morning of 24 Dec. Ask Jacob how it went.
-- On Colab: `INPUT_SIZE = 640` and `EPOCHS = 40` in cell 1, then *Run all*. Split B is skipped, because it is finished in Drive. About 28 minutes.
-- Only if Jacob says it is still blocked at 11 AM: make a separate `training/train_kaggle.ipynb` with the same settings and seed, not before. It needs:
-  - `/kaggle/working` for output, `/kaggle/temp` for images, `/kaggle/input` for the upload. No Drive mount. `GH_TOKEN` from Kaggle's Secrets.
-  - Accept the data as a zip or already unpacked, and copy it out of `/kaggle/input`, because labels are written next to the images.
-  - Copy `runs/MODD2` and `export/MODD2` from Jacob's upload first, or it trains Split B again at both sizes.
-  - Jacob: phone verified, internet on, T4 x2 (not P100), private dataset and notebook, *Save Version > Save & Run All*. Do a short trial run first.
-  - Record the PyTorch version. Split B used 2.14.1 on Colab. If it differs, the README must say so.
+**Not done: Split A.** Colab was still blocked on the morning of 24 Dec, so `training/train_kaggle.ipynb` trains it on Kaggle (built and rehearsed on a CPU, not yet run on Kaggle). Ask Jacob how it went.
+- Trial first (`TRIAL = True`), then `TRIAL = False` with *Save Version > Save & Run All*. It clones the repo from GitHub, so push first.
+- It saves `boat_modd2_split_a_640.pt`, `.onnx`, `_results.csv`, `_args.yaml`, `_curves.png` and `_versions.json`. Files starting with `TRIAL_` are worthless.
+- If the PyTorch version isn't 2.14.1 (Split B's), the README must say so.
 
 **MODD v1 download**
 - Not here as of 24 Dec, 10:55 AM. The server (`vision.fe.uni-lj.si`) still times out and RSKD has sent no copy. Never use a Kaggle copy.
@@ -191,8 +187,8 @@ mv modd_dataset1.0.zip.part modd_dataset1.0.zip
 ```
 
 **Next steps with MODD2**
-1. Jacob confirms the dataset at 2 PM and brings the Split A files from Drive `boat/export/MODD2`: `boat_modd2_split_a.pt`, `boat_modd2_split_b.pt` and `.onnx`, the curves, and the `.csv` and `.yaml` logs. `.pt` files go in `data/`, logs and curves in `training/logs/`. Save the notebook with its outputs, after checking it for tokens, emails and private links.
-2. Put the Split B `.onnx` in `models/` and change `models/model.json` (name, version, file, `class_ids` [0], `placeholder` false, note). No test edits needed.
+1. Jacob confirms the dataset at 2 PM and brings the Split A files from Kaggle's Output tab, and from Drive `boat/export/MODD2`: `boat_modd2_split_b_640.pt`. `.pt` and `.onnx` files go in `data/`, logs, curves and versions in `training/logs/`. Save the Kaggle notebook with its outputs, after checking it for tokens, emails and private links. The curves for Split B come from `training/train_modd2_split_b.ipynb`.
+2. Put `boat_modd2_split_b_640.onnx` in `models/` and change `models/model.json` (name, version, file, `class_ids` [0], `placeholder` false, note). No test edits needed.
 3. Before any test score: `python -m scripts.tune --data data/modd2 --model models/<file>.onnx --iou-threshold 0.5 --confidence 0.15 --apply`. It overwrites `results/modd2/tune.json`, so check that the numbers match `tune_nms_0.50.json`.
 4. Score the four rows once each with `scripts.evaluate`: COCO baseline, A, B, B as ONNX. Then `benchmark` (all four in the same place), `find_failures`, `nearest_frames`.
 5. README, once the dataset is confirmed: cite Bovcon et al. 2018 for MODD2, and give the container commands for `.pt` rows. MODD2 states no licence, so none of its frames go in the repo, failure images included, until Jacob settles that.

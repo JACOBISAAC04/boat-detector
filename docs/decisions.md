@@ -205,3 +205,17 @@ Validation only (kope82, 324 frames, 308 obstacles). From `results/modd2/compare
 - **NMS 0.50 is used for all four rows of the results table,** so they are compared the same way. Every script and the API read it from `models/model.json`, where it is now set.
 - **Confidence 0.15 goes into `models/model.json` together with the trained model,** because it was tuned for that model. The placeholder keeps 0.25. It doesn't affect mAP50.
 - **Only for MODD2:** if we switch to MODD v1, both must be tuned again on its validation set.
+
+## 2026-12-24: Train Split A on Kaggle instead of Colab
+- **Decision:** `training/train_kaggle.ipynb` trains only MODD2 Split A at 640 px on a Kaggle T4. Split B stays the Colab run.
+- **Reason:** Colab's free GPU limit was still used up on the morning of 24 Dec, and we need Split A today.
+- **Kept the same as Split B:** 40 epochs, batch 16, seed 0, AdamW at 0.002, all other settings, ultralytics 8.4.253 and the GPU type (the notebook stops if either of the last two differs).
+- **Cost:** A and B were trained on two services. The PyTorch version may differ (Split B used 2.14.1+cu130), and so may other packages. The same seed then doesn't give identical steps, so a small part of the gap between A and B could come from that, not from the split. The notebook saves the versions in a file, and the README must say so.
+- **Cost:** no continuing after a cut. A stopped run starts again from zero.
+- **MODD2 states no licence,** so the Kaggle dataset and notebook stay private, and training pictures that show frames are deleted from the output.
+
+## 2026-12-24: The export check has one limit for boxes and one for scores
+- **Problem:** in a rehearsal, the export of a barely trained model failed the check with a difference of 0.013 to 0.015, over the single limit of 0.01.
+- **What we measured:** the difference was only in the boxes (0.013 px on values near 690). Scores differed by about 0.00001. PyTorch differs from itself by more (0.018 px) when its layers are merged for speed. So it is rounding, not a broken export.
+- **Decision:** at most 0.1 px for boxes and 0.001 for scores. The score limit is ten times stricter than before.
+- **Cost:** box differences between 0.01 and 0.1 px no longer stop the export. That is far too small to change a match at overlap 0.5, and we still score the ONNX model separately.
