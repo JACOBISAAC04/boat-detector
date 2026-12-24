@@ -267,3 +267,41 @@ Validation only (kope82, 324 frames, 308 obstacles). From `results/modd2/compare
 | Current B | 0.014 | 20 of 424 | 0.735 | 215 of 308 |
 
 - **So the new B must** find at least 63 of the 424 COCO boats, and score at least 0.715 on kope82. The current model's weakness is not only about our two samples: it lost most of what the stock model knew.
+
+## 2026-12-24: The COCO retraining passes the rule
+- **Fair comparison of A and B:** all 116 training settings compared by code. Only the split's file list, the run name and the save folder differ. Same notebook, Tesla T4, torch 2.11.0+cu130 and ultralytics 8.4.253. Both trained on 1,944 MODD2 frames plus the same 1,000 COCO photos.
+- **Result** (`results/modd2/general_check.json`, NMS 0.50, confidence 0.15):
+
+| Model | COCO photos: mAP50 | Boats found | kope82: mAP50 | Obstacles found | False alarms on kope82 |
+|---|---|---|---|---|---|
+| Stock COCO model | 0.456 | 180 of 424 | 0.072 | 29 of 308 | 153 |
+| Old B | 0.014 | 20 of 424 | 0.735 | 215 of 308 | 64 |
+| New B | 0.357 | 159 of 424 | 0.732 | 203 of 308 | 61 |
+
+- **Rule:** at least 63 boats: yes, 159. At least 0.715 on kope82: yes, 0.732. **So the new B is used, and the new A follows.** The product still runs the old one until the settings below are chosen.
+- **Cost:** on kope82 the new B finds 12 fewer obstacles at the same confidence, 10 of them under 8 px at the model's input. On COCO photos it still finds fewer boats than the stock model, with more false alarms (170, stock 125).
+- **Training was noisy again.** New B's best validation mAP50 is 0.718 at epoch 27 (Ultralytics' own number), but epochs 31-40 average 0.650. The old B averaged 0.626 there. New A: best 0.826 at epoch 37.
+- **Not only COCO changed:** the old B used torch 2.14.1 and the new one 2.11.0, so a small part of the difference between them may come from that.
+
+## 2026-12-24: NMS limit and confidence for the new B: the options (Jacob decides)
+kope82 only, 308 obstacles in 324 frames. From `results/modd2/tune_coco_nms_0.30.json` and `tune_coco_nms_0.50.json`. Their "chosen" field is only what the script was asked to show.
+
+| NMS limit | Confidence | mAP50 | Found | Missed | False alarms | Of those, on water |
+|---|---|---|---|---|---|---|
+| 0.30 | 0.20 | 0.733 | 194 | 114 | 32 | 10 |
+| 0.30 | 0.15 | 0.733 | 200 | 108 | 46 | 11 |
+| 0.30 | 0.10 | 0.733 | 211 | 97 | 70 | 20 |
+| 0.30 | 0.05 | 0.733 | 224 | 84 | 147 | 37 |
+| 0.50 | 0.15 | 0.732 | 203 | 105 | 61 | 24 |
+| 0.50 | 0.10 | 0.732 | 215 | 93 | 93 | 38 |
+
+- **The script's own pick:** 0.30 and 0.20 (best mAP50, then best F1). The mAP50 differences between limits 0.30 and 0.55 are at most 0.006, too small to mean anything on one recording.
+- **Claude suggests 0.30 and 0.10.** Against today's 0.50 and 0.15 it finds 8 more obstacles for 9 more false alarms, with 4 fewer on water. Going on to 0.05 finds 13 more for 77 more false alarms.
+- **Cost:** 0.30 removes a box that overlaps a better one by more than 30%, so two boats close together are more easily shown as one. On kope82 it finds 4 fewer than 0.50 at the same confidence. 0.30 is also the lowest limit we tried.
+- **The limit is shared by all four table rows,** so changing it replaces the earlier 0.50 for the baseline too. That is allowed only because no test score exists yet.
+
+## 2026-12-24: What the new B finds in our two samples
+One-off checks, not saved in `results/`, and not used for the rule or the suggestion above.
+- **Fishing boat photo:** found, score 0.593. The old B had nothing above 0.008, the stock model 0.926.
+- **Harbour clip, NMS 0.50 and confidence 0.15:** the sailing ship has a box in all 240 frames, the small ferry in 189. In the last 20 frames the ferry has none, and it passes behind the big ship. The old B found nothing.
+- **Still wrong:** sometimes a second, taller box around the ferry takes in the building behind it. At limit 0.50 and confidence 0.10 the photo also gets a second box on the same boat. At 0.30 it gets one.

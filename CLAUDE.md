@@ -146,7 +146,7 @@ Done when: `docker compose up` works and the parity test passes.
 
 ## Status (update at the end of every session)
 
-Last updated: Thu 24 Dec 2026, 2 PM IST. Reasons and costs of every decision are in `docs/decisions.md`.
+Last updated: Thu 24 Dec 2026, evening IST. Reasons and costs of every decision are in `docs/decisions.md`.
 
 **Plan**
 - 24 Dec: train A and B again with COCO boats, choose old or new, tune. No test score before that.
@@ -169,17 +169,19 @@ Last updated: Thu 24 Dec 2026, 2 PM IST. Reasons and costs of every decision are
 - Tests on 24 Dec: 109 passed in Docker, 1 skipped (waits for MODD v1's splits).
 - COCO lists in `splits/coco/` (names and boxes only). Photos are in `data/coco/`, never commit them. `results/modd2/general_check.json` has the stock and current B models.
 
-**Split A is trained** (Kaggle, 24 Dec): torch 2.11.0, Split B used 2.14.1 on Colab, all other settings equal. The README must say so. Files are in `data/boat_modd2_split_a_640*`, the CSV and curves also in `results/modd2/`.
-- **Missing:** the Kaggle notebook with its outputs. It was not in Downloads (`results.zip` there has no notebook). When Jacob brings it, check it for tokens, emails and private links, then save it as `training/train_modd2_split_a.ipynb`.
+**COCO retraining is done and passes the rule** (`results/modd2/general_check.json`): new B finds 159 of 424 COCO boats (63 needed) and scores 0.732 on kope82 (0.715 needed). So the new A and B are used.
+- Both trained on Kaggle in one notebook, torch 2.11.0, all settings equal except the split. Files: `data/boat_modd2_coco_split_{a,b}_640*` (.onnx and .pt). CSVs and curves are also in `results/modd2/`.
+- Notebooks with outputs, checked for secrets: `training/train_modd2_coco.ipynb`, and `training/train_modd2_split_a.ipynb` (the first Split A run, no longer used).
+- Samples with the new B: fishing boat found (0.593), sailing ship in all 240 clip frames, small ferry in 189.
 
-**The product runs the Split B model** (`yolo11n-boat-modd2` 1.0.0). The README draft still says placeholder: fix it once the dataset is confirmed.
+**Waiting for Jacob: NMS limit and confidence for the new B.** Options are in `docs/decisions.md`. Claude suggests NMS 0.30 and confidence 0.10 (211 of 308 found, 70 false alarms). Today's 0.50 and 0.15 give 203 and 61. The limit is shared by all four table rows.
 
-**Running now: training with COCO boats** on Kaggle, `training/train_kaggle_coco.ipynb` (rehearsed on a CPU only). Ask Jacob how it went. It saves `boat_modd2_coco_split_b_640*` and `boat_modd2_coco_split_a_640*`.
+**The product still runs the old Split B model** (`yolo11n-boat-modd2` 1.0.0). The README draft still says placeholder.
 
 **Next steps**
-1. Jacob puts those files in `data/`, and brings the notebook with its outputs (check it for tokens, emails and private links, save it as `training/train_modd2_coco.ipynb`).
-2. `python -m scripts.general_check --data data/modd2 --stock models/yolo11n_coco.onnx --old models/boat_modd2_split_b_640.onnx --new data/boat_modd2_coco_split_b_640.onnx`. It applies the rule. Takes about 5 minutes.
-3. If new: replace the model in `models/` and `models/model.json` (keep a copy of the old one's `tune.json` numbers), run `scripts.tune` on kope82, Jacob chooses, `--apply`. If old: also get `boat_modd2_split_b_640.pt` from Drive `boat/export/MODD2`, and the README must name both torch versions (A 2.11.0, B 2.14.1).
+1. Jacob chooses the NMS limit and confidence.
+2. Copy `data/boat_modd2_coco_split_b_640.onnx` to `models/`, update `models/model.json` (file, name, version, note, both settings), and remove the old model from `models/`. Its tuning stays in `tune.json` and `tune_nms_0.50.json`, so give `scripts.tune` its own `--results` folder.
+3. Run all tests.
 4. Check both samples on port 8090.
 5. Score the four rows once each with `scripts.evaluate`: COCO baseline, A, B, B as ONNX. Then `benchmark` (all four in the same place), `find_failures`, `nearest_frames`.
 6. README: MODD2 and why not MODD, cite Bovcon et al. 2018 and Lin et al. 2014 (COCO), COCO's licence, the extra data, container commands for `.pt` rows. MODD2 states no licence, so none of its frames go in the repo, failure images included, until Jacob settles that.
