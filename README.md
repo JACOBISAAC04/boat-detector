@@ -2,7 +2,7 @@
 
 Upload a photo or a clip of up to 20 seconds. Get back boxes around boats, buoys and other obstacles, as JSON and as an annotated copy. It runs on an ordinary laptop CPU.
 
-> **Draft.** The MODD download server is down, so our model is not trained yet and nothing below has been measured. The product currently runs a stock COCO model as a placeholder, and `/health` says so.
+> **Draft.** The product runs our own model, trained on MODD2 plus 1,000 COCO boat photos. The results below have not been measured yet.
 
 ## Run it
 

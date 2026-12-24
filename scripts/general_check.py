@@ -1,7 +1,7 @@
 """Does a model still see ordinary boats? Compares models on COCO val2017 boat photos and on kope82 (Split B validation).
 
     python -m scripts.coco_boats --download val
-    python -m scripts.general_check --data data/modd2 --stock models/yolo11n_coco.onnx --old models/boat_modd2_split_b_640.onnx [--new NEW.onnx]
+    python -m scripts.general_check --data data/modd2 --stock models/yolo11n_coco.onnx --old data/boat_modd2_split_b_640.onnx [--new NEW.onnx]
 
 With --new it also applies the rule that was written down before training (docs/decisions.md, 24 Dec 2026).
 There is no option for the test set, so it can't be used by mistake.
