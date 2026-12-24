@@ -1,0 +1,126 @@
+{
+  "note": "One-off checks on the frozen model, 24 Dec 2026. Not used to change anything.",
+  "confidence": 0.1,
+  "nms_iou": 0.3,
+  "1_post": {
+    "train_boxes_split_b_modd2": 5144,
+    "tall_boxes_height_24px_and_1.8_times_width": 43,
+    "posts_among_them": 0,
+    "how": "all 43 looked at by Claude",
+    "sampled_frames_of_kope81-00-00000560-00001080": 9,
+    "of_those_with_unlabelled_posts": 8,
+    "over_32px_in_sequence_found": {
+      "model_b": [
+        0,
+        34
+      ],
+      "model_a_on_its_own_test_frames": [
+        6,
+        7
+      ]
+    }
+  },
+  "6_grey_boat": {
+    "measure": "median; Lab colour space, 0-100 scale; background is a ring around the box",
+    "boat_missed": {
+      "n": 75,
+      "colour_difference": 13.2,
+      "brightness_difference": 12.4,
+      "brightness_spread_inside": 12.8
+    },
+    "boat_found": {
+      "n": 33,
+      "colour_difference": 14.5,
+      "brightness_difference": 13.8,
+      "brightness_spread_inside": 12.9
+    },
+    "other_16_32px_found": {
+      "n": 94,
+      "colour_difference": 11.5,
+      "brightness_difference": 6.6,
+      "brightness_spread_inside": 24.0
+    },
+    "other_16_32px_missed": {
+      "n": 21,
+      "colour_difference": 11.4,
+      "brightness_difference": 8.9,
+      "brightness_spread_inside": 24.3
+    },
+    "boat_found_of_108": {
+      "as_is": 33,
+      "fine_detail_doubled": 51,
+      "inner_contrast_doubled": 78,
+      "made_darker": 23,
+      "full_size_640_crop": 102
+    }
+  },
+  "7_tiny": {
+    "size_px": [
+      12.6,
+      16.2
+    ],
+    "size_at_640": [
+      6.3,
+      8.1
+    ],
+    "score_full_frame": 0.008,
+    "score_640_crop_centred": 0.085,
+    "score_640_crop_5_positions": [
+      0.085,
+      0.037,
+      0.054,
+      0.043,
+      0.122
+    ],
+    "score_480_crop_5_positions": [
+      0.085,
+      0.305,
+      0.039,
+      0.093,
+      0.17
+    ],
+    "score_320_crop_5_positions": [
+      0.067,
+      0.047,
+      0.067,
+      0.06,
+      0.072
+    ],
+    "sequence_found_of_23": {
+      "full_frame": 0,
+      "640_crop": 17,
+      "320_crop": 6
+    },
+    "caution": "crops were centred on the known object, which a real system cannot do"
+  },
+  "9_reflection": {
+    "score": 0.435,
+    "person_painted_over": 0.39,
+    "reflection_painted_over": 0.0,
+    "frames_with_this_false_alarm": [
+      40,
+      136,
+      240,
+      312
+    ]
+  },
+  "11_whole_frame": {
+    "test_frames_with_box_over_half_the_frame": 2,
+    "00011608L": {
+      "horizon_degrees": -11.8,
+      "score": 0.286,
+      "levelled": 0.0,
+      "rotated_other_way": 0.191
+    },
+    "00011728L": {
+      "horizon_degrees": -6.9,
+      "score": 0.196,
+      "levelled": 0.001,
+      "rotated_other_way": 0.313
+    },
+    "tilted_frames_without_the_box_degrees": [
+      -8.2,
+      10.5
+    ]
+  }
+}

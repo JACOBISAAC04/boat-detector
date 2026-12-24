@@ -65,7 +65,7 @@ At the product's confidence (0.10), on the Split B test:
 
 ## What still fails
 
-*To write from the five Split B failures in `results/failures/`.*
+Five failures, with the checks behind each cause, are in [results/modd2/failures.md](results/modd2/failures.md): a wooden post, a low grey boat, a tiny object on the horizon, a reflection, and a box around the whole frame. There are no pictures, because MODD2 states no licence.
 
 ## Measure it yourself
 
