@@ -39,7 +39,7 @@ Boxes are in original pixels (shortened here). `POST /detect/video` returns `fps
 
 Timed on an Intel Core Ultra 7 155H, in one Linux container. Rows 1 and 4 use ONNX Runtime, rows 2 and 3 PyTorch.
 
-**Why A scores higher:** Frames next to each other in a video look almost the same. Split A picks frames at random, so the model is tested on near-copies of pictures it trained on: 93% of its test frames have their closest training frame in the same sequence. Split B tests on whole recordings it never saw, which is closer to a real trip. That's why it scores lower, and why I trust it.
+**Why A scores higher:** It's a bit like an exam where you've already seen most of the questions. In a video, one frame looks almost the same as the next. Split A picks frames at random, so nearly every test frame has a close copy in training: for 93% of them, the closest training frame is from the same sequence. Split B is a new exam. Its test recordings were never used in training, just as a boat would face on its next trip. The score drops from 0.855 to 0.703, and the lower one is the one I trust.
 
 **What the baseline can never find:** buoys, because COCO has no buoy class (at best it mistakes one for a boat).
 
