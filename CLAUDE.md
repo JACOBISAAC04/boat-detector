@@ -161,7 +161,7 @@ Last updated: Fri 25 Dec 2026. Reasons and costs of every decision are in `docs/
 - **The new A and B (MODD2 plus 1,000 COCO boat photos) are used.** They passed the rule fixed before training.
 
 **Done**
-- The whole product, the scripts, the Colab notebook and a README draft (results empty).
+- The whole product, the scripts, the training notebooks and the README.
 - MODD2: data in `data/modd2`, labels checked, `data/modd2_sampled.zip` packed (also in Drive `boat/`).
 - MODD2 Split B trained on Colab at 640 and 960 px (`training/train_modd2_split_b.ipynb`). Models: `data/boat_modd2_split_b_640.onnx` and `_960.onnx`, not in git.
 - Validation only (kope82): `results/modd2/compare_sizes.json`, `tune.json`, `tune_nms_0.50.json`. At 640 px and NMS 0.50, mAP50 is 0.735 and confidence 0.15 finds 215 of 308 obstacles with 64 false alarms.
@@ -177,14 +177,15 @@ Last updated: Fri 25 Dec 2026. Reasons and costs of every decision are in `docs/
 **The product runs the new B** (`yolo11n-boat-modd2-coco` 2.0.0, NMS 0.30, confidence 0.10). Tests, both samples and bad inputs were checked on port 8090.
 
 **Next steps**
-1. Jacob rewrites the captions in `results/modd2/failures.md` in his own words (failures 1, 6, 7, 9, 11, causes checked). Pictures are in `data/failures/modd2/final/`. MODD2 frames stay out of the repo until the authors give permission.
-2. Jacob reads the README and puts the A and B gap in his own words. No MODD2 frame goes in the repo, failure images included, until the authors give permission.
+1. Jacob: push, publish the `model-2.0.0` release with the two `.pt` files, make the repo public, record the video, email the failure images, submit. Checklist in `private/SUBMIT.md`, script in `private/VIDEO.md`.
+2. Claude, after the push: fresh-clone test from GitHub on port 8090, without cache.
+3. Jacob may reword "Why A scores higher" and the captions in `results/modd2/failures.md`. No MODD2 frame goes in the repo until the authors give permission.
 
 **Scaling question 1:** 0.0837 CPU seconds per frame with 1 thread (83.3 ms), so 16.7 busy cores for 200 frames per second, before headroom. Details in `docs/decisions.md`.
 
 **Scaling measurements are done** (25 Dec, `results/modd2/scaling.json`, `scripts/scaling.py`, validation only). Missed of 308: 97 now (91 ms), INT8 99 (47 ms), 480 px 106 (48 ms), old boxes on every 2nd frame 197-200. 1920x1080 needs 8 tiles, 690 ms. Don't mix these times with the 24 Dec table.
 
-**The repo was audited against the brief on 25 Dec.** The README is fixed: details are in `docs/results.md`, all commands in `docs/reproduce.md`. Still open: no failure images (ask RSKD), video, scaling answers, public repo.
+**The repo was audited against the brief on 25 Dec.** The README is fixed: details are in `docs/results.md`, all commands in `docs/reproduce.md`. The failure images go to RSKD by email. Before going public, all files and the git history were searched for secrets: none found.
 
 **What to report for MODD2:** mAP50 is the main score. Also recall by real size at the model's input, the two test groups, and false alarms mostly above the water line (moored boats are often unlabelled).
 

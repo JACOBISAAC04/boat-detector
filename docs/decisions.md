@@ -405,3 +405,11 @@ From `scripts/scaling.py`, saved in `results/modd2/scaling.json`. kope82 validat
 - **Decision:** only the download runs in plain Python. Everything else runs in the `boat-tools` container.
 - **Cost:** a 2 GB image to build first.
 - **The test set was run again for this,** with the frozen models and settings, only to check that the commands work. The output went to a throwaway folder. Nothing was tuned, and `results/` did not change.
+
+## 2026-12-25: The two PyTorch models go in a GitHub release, not in git
+- **Reason:** a reader needs them to repeat two rows of the results table without training. The product doesn't use them. `docs/reproduce.md` has the links and SHA-256 checksums.
+- **Cost:** two more files to upload by hand, and the links work only once the release is published and the repo is public.
+
+## 2026-12-25: The `placeholder` switch is removed
+- **Reason:** it showed a warning on the page while the stock model stood in for ours. That ended on 24 Dec.
+- **Cost:** `/health` has one field less. The model, its settings and the scores did not change.
