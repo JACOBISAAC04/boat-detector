@@ -1,0 +1,802 @@
+{
+  "dataset": "MODD2",
+  "split": "split_b",
+  "part": "val",
+  "count": {
+    "models": {
+      "640 px (the product)": {
+        "file": "boat_modd2_coco_split_b_640.onnx",
+        "map50": 0.7332392132572289,
+        "confidence": 0.1,
+        "obstacles": 308,
+        "found": 211,
+        "missed": 97,
+        "false_alarms": 70,
+        "false_alarms_on_water": 20,
+        "missed_by_size": {
+          "under 8 px": 42,
+          "8-16 px": 48,
+          "16-32 px": 5,
+          "over 32 px": 2
+        },
+        "at_other_confidences": [
+          {
+            "confidence": 0.05,
+            "obstacles": 308,
+            "found": 224,
+            "missed": 84,
+            "false_alarms": 147,
+            "false_alarms_on_water": 37,
+            "missed_by_size": {
+              "under 8 px": 33,
+              "8-16 px": 46,
+              "16-32 px": 4,
+              "over 32 px": 1
+            }
+          },
+          {
+            "confidence": 0.1,
+            "obstacles": 308,
+            "found": 211,
+            "missed": 97,
+            "false_alarms": 70,
+            "false_alarms_on_water": 20,
+            "missed_by_size": {
+              "under 8 px": 42,
+              "8-16 px": 48,
+              "16-32 px": 5,
+              "over 32 px": 2
+            }
+          },
+          {
+            "confidence": 0.15,
+            "obstacles": 308,
+            "found": 200,
+            "missed": 108,
+            "false_alarms": 46,
+            "false_alarms_on_water": 11,
+            "missed_by_size": {
+              "under 8 px": 47,
+              "8-16 px": 53,
+              "16-32 px": 6,
+              "over 32 px": 2
+            }
+          },
+          {
+            "confidence": 0.2,
+            "obstacles": 308,
+            "found": 194,
+            "missed": 114,
+            "false_alarms": 32,
+            "false_alarms_on_water": 10,
+            "missed_by_size": {
+              "under 8 px": 50,
+              "8-16 px": 55,
+              "16-32 px": 7,
+              "over 32 px": 2
+            }
+          },
+          {
+            "confidence": 0.25,
+            "obstacles": 308,
+            "found": 188,
+            "missed": 120,
+            "false_alarms": 26,
+            "false_alarms_on_water": 8,
+            "missed_by_size": {
+              "under 8 px": 53,
+              "8-16 px": 57,
+              "16-32 px": 8,
+              "over 32 px": 2
+            }
+          },
+          {
+            "confidence": 0.3,
+            "obstacles": 308,
+            "found": 184,
+            "missed": 124,
+            "false_alarms": 17,
+            "false_alarms_on_water": 5,
+            "missed_by_size": {
+              "under 8 px": 55,
+              "8-16 px": 59,
+              "16-32 px": 8,
+              "over 32 px": 2
+            }
+          },
+          {
+            "confidence": 0.4,
+            "obstacles": 308,
+            "found": 174,
+            "missed": 134,
+            "false_alarms": 12,
+            "false_alarms_on_water": 5,
+            "missed_by_size": {
+              "under 8 px": 61,
+              "8-16 px": 62,
+              "16-32 px": 9,
+              "over 32 px": 2
+            }
+          },
+          {
+            "confidence": 0.5,
+            "obstacles": 308,
+            "found": 155,
+            "missed": 153,
+            "false_alarms": 5,
+            "false_alarms_on_water": 2,
+            "missed_by_size": {
+              "under 8 px": 68,
+              "8-16 px": 71,
+              "16-32 px": 12,
+              "over 32 px": 2
+            }
+          }
+        ]
+      },
+      "INT8, 640 px": {
+        "file": "int8_640.onnx",
+        "map50": 0.7207653745484988,
+        "confidence": 0.1,
+        "obstacles": 308,
+        "found": 209,
+        "missed": 99,
+        "false_alarms": 63,
+        "false_alarms_on_water": 15,
+        "missed_by_size": {
+          "under 8 px": 41,
+          "8-16 px": 50,
+          "16-32 px": 6,
+          "over 32 px": 2
+        },
+        "at_other_confidences": [
+          {
+            "confidence": 0.05,
+            "obstacles": 308,
+            "found": 221,
+            "missed": 87,
+            "false_alarms": 125,
+            "false_alarms_on_water": 22,
+            "missed_by_size": {
+              "under 8 px": 34,
+              "8-16 px": 47,
+              "16-32 px": 5,
+              "over 32 px": 1
+            }
+          },
+          {
+            "confidence": 0.1,
+            "obstacles": 308,
+            "found": 209,
+            "missed": 99,
+            "false_alarms": 63,
+            "false_alarms_on_water": 15,
+            "missed_by_size": {
+              "under 8 px": 41,
+              "8-16 px": 50,
+              "16-32 px": 6,
+              "over 32 px": 2
+            }
+          },
+          {
+            "confidence": 0.15,
+            "obstacles": 308,
+            "found": 199,
+            "missed": 109,
+            "false_alarms": 38,
+            "false_alarms_on_water": 8,
+            "missed_by_size": {
+              "under 8 px": 48,
+              "8-16 px": 51,
+              "16-32 px": 8,
+              "over 32 px": 2
+            }
+          },
+          {
+            "confidence": 0.2,
+            "obstacles": 308,
+            "found": 195,
+            "missed": 113,
+            "false_alarms": 28,
+            "false_alarms_on_water": 7,
+            "missed_by_size": {
+              "under 8 px": 50,
+              "8-16 px": 53,
+              "16-32 px": 8,
+              "over 32 px": 2
+            }
+          },
+          {
+            "confidence": 0.25,
+            "obstacles": 308,
+            "found": 188,
+            "missed": 120,
+            "false_alarms": 21,
+            "false_alarms_on_water": 5,
+            "missed_by_size": {
+              "under 8 px": 54,
+              "8-16 px": 56,
+              "16-32 px": 8,
+              "over 32 px": 2
+            }
+          },
+          {
+            "confidence": 0.3,
+            "obstacles": 308,
+            "found": 182,
+            "missed": 126,
+            "false_alarms": 19,
+            "false_alarms_on_water": 5,
+            "missed_by_size": {
+              "under 8 px": 57,
+              "8-16 px": 59,
+              "16-32 px": 8,
+              "over 32 px": 2
+            }
+          },
+          {
+            "confidence": 0.4,
+            "obstacles": 308,
+            "found": 170,
+            "missed": 138,
+            "false_alarms": 15,
+            "false_alarms_on_water": 4,
+            "missed_by_size": {
+              "under 8 px": 61,
+              "8-16 px": 66,
+              "16-32 px": 9,
+              "over 32 px": 2
+            }
+          },
+          {
+            "confidence": 0.5,
+            "obstacles": 308,
+            "found": 153,
+            "missed": 155,
+            "false_alarms": 9,
+            "false_alarms_on_water": 3,
+            "missed_by_size": {
+              "under 8 px": 70,
+              "8-16 px": 69,
+              "16-32 px": 14,
+              "over 32 px": 2
+            }
+          }
+        ]
+      },
+      "480 px": {
+        "file": "float_480.onnx",
+        "map50": 0.7054895938872212,
+        "confidence": 0.1,
+        "obstacles": 308,
+        "found": 202,
+        "missed": 106,
+        "false_alarms": 63,
+        "false_alarms_on_water": 8,
+        "missed_by_size": {
+          "under 8 px": 58,
+          "8-16 px": 40,
+          "16-32 px": 6,
+          "over 32 px": 2
+        },
+        "at_other_confidences": [
+          {
+            "confidence": 0.05,
+            "obstacles": 308,
+            "found": 212,
+            "missed": 96,
+            "false_alarms": 136,
+            "false_alarms_on_water": 23,
+            "missed_by_size": {
+              "under 8 px": 52,
+              "8-16 px": 36,
+              "16-32 px": 6,
+              "over 32 px": 2
+            }
+          },
+          {
+            "confidence": 0.1,
+            "obstacles": 308,
+            "found": 202,
+            "missed": 106,
+            "false_alarms": 63,
+            "false_alarms_on_water": 8,
+            "missed_by_size": {
+              "under 8 px": 58,
+              "8-16 px": 40,
+              "16-32 px": 6,
+              "over 32 px": 2
+            }
+          },
+          {
+            "confidence": 0.15,
+            "obstacles": 308,
+            "found": 196,
+            "missed": 112,
+            "false_alarms": 42,
+            "false_alarms_on_water": 5,
+            "missed_by_size": {
+              "under 8 px": 60,
+              "8-16 px": 44,
+              "16-32 px": 6,
+              "over 32 px": 2
+            }
+          },
+          {
+            "confidence": 0.2,
+            "obstacles": 308,
+            "found": 189,
+            "missed": 119,
+            "false_alarms": 28,
+            "false_alarms_on_water": 4,
+            "missed_by_size": {
+              "under 8 px": 62,
+              "8-16 px": 46,
+              "16-32 px": 9,
+              "over 32 px": 2
+            }
+          },
+          {
+            "confidence": 0.25,
+            "obstacles": 308,
+            "found": 183,
+            "missed": 125,
+            "false_alarms": 25,
+            "false_alarms_on_water": 4,
+            "missed_by_size": {
+              "under 8 px": 63,
+              "8-16 px": 48,
+              "16-32 px": 11,
+              "over 32 px": 3
+            }
+          },
+          {
+            "confidence": 0.3,
+            "obstacles": 308,
+            "found": 176,
+            "missed": 132,
+            "false_alarms": 23,
+            "false_alarms_on_water": 4,
+            "missed_by_size": {
+              "under 8 px": 65,
+              "8-16 px": 52,
+              "16-32 px": 12,
+              "over 32 px": 3
+            }
+          },
+          {
+            "confidence": 0.4,
+            "obstacles": 308,
+            "found": 155,
+            "missed": 153,
+            "false_alarms": 14,
+            "false_alarms_on_water": 2,
+            "missed_by_size": {
+              "under 8 px": 74,
+              "8-16 px": 61,
+              "16-32 px": 15,
+              "over 32 px": 3
+            }
+          },
+          {
+            "confidence": 0.5,
+            "obstacles": 308,
+            "found": 137,
+            "missed": 171,
+            "false_alarms": 8,
+            "false_alarms_on_water": 1,
+            "missed_by_size": {
+              "under 8 px": 81,
+              "8-16 px": 68,
+              "16-32 px": 19,
+              "over 32 px": 3
+            }
+          }
+        ]
+      }
+    },
+    "every_2nd_frame": {
+      "start 0": {
+        "confidence": 0.1,
+        "obstacles": 308,
+        "found": 111,
+        "missed": 197,
+        "false_alarms": 163,
+        "false_alarms_on_water": 75,
+        "missed_by_size": {
+          "under 8 px": 72,
+          "8-16 px": 64,
+          "16-32 px": 42,
+          "over 32 px": 19
+        },
+        "frames_with_reused_boxes": 162,
+        "only_those_frames": {
+          "reused": {
+            "confidence": 0.1,
+            "obstacles": 155,
+            "found": 5,
+            "missed": 150,
+            "false_alarms": 132,
+            "false_alarms_on_water": 66,
+            "missed_by_size": {
+              "under 8 px": 50,
+              "8-16 px": 43,
+              "16-32 px": 39,
+              "over 32 px": 18
+            }
+          },
+          "detected": {
+            "confidence": 0.1,
+            "obstacles": 155,
+            "found": 105,
+            "missed": 50,
+            "false_alarms": 39,
+            "false_alarms_on_water": 11,
+            "missed_by_size": {
+              "under 8 px": 20,
+              "8-16 px": 27,
+              "16-32 px": 2,
+              "over 32 px": 1
+            }
+          }
+        }
+      },
+      "start 1": {
+        "confidence": 0.1,
+        "obstacles": 308,
+        "found": 108,
+        "missed": 200,
+        "false_alarms": 182,
+        "false_alarms_on_water": 79,
+        "missed_by_size": {
+          "under 8 px": 69,
+          "8-16 px": 68,
+          "16-32 px": 44,
+          "over 32 px": 19
+        },
+        "frames_with_reused_boxes": 160,
+        "only_those_frames": {
+          "reused": {
+            "confidence": 0.1,
+            "obstacles": 152,
+            "found": 3,
+            "missed": 149,
+            "false_alarms": 138,
+            "false_alarms_on_water": 68,
+            "missed_by_size": {
+              "under 8 px": 49,
+              "8-16 px": 41,
+              "16-32 px": 41,
+              "over 32 px": 18
+            }
+          },
+          "detected": {
+            "confidence": 0.1,
+            "obstacles": 152,
+            "found": 106,
+            "missed": 46,
+            "false_alarms": 26,
+            "false_alarms_on_water": 9,
+            "missed_by_size": {
+              "under 8 px": 22,
+              "8-16 px": 21,
+              "16-32 px": 2,
+              "over 32 px": 1
+            }
+          }
+        }
+      }
+    },
+    "old_boxes_on_later_frames": {
+      "0 frames later": {
+        "frames": 322,
+        "confidence": 0.1,
+        "obstacles": 306,
+        "found": 210,
+        "missed": 96,
+        "false_alarms": 68,
+        "false_alarms_on_water": 20,
+        "missed_by_size": {
+          "under 8 px": 42,
+          "8-16 px": 47,
+          "16-32 px": 5,
+          "over 32 px": 2
+        },
+        "perfect_boxes": {
+          "confidence": 0.1,
+          "obstacles": 306,
+          "found": 306,
+          "missed": 0,
+          "false_alarms": 0,
+          "false_alarms_on_water": 0,
+          "missed_by_size": {
+            "under 8 px": 0,
+            "8-16 px": 0,
+            "16-32 px": 0,
+            "over 32 px": 0
+          }
+        },
+        "median_movement_px": 0.0,
+        "movement_measured_on": 99
+      },
+      "1 frames later": {
+        "frames": 322,
+        "confidence": 0.1,
+        "obstacles": 311,
+        "found": 79,
+        "missed": 232,
+        "false_alarms": 199,
+        "false_alarms_on_water": 73,
+        "missed_by_size": {
+          "under 8 px": 100,
+          "8-16 px": 70,
+          "16-32 px": 51,
+          "over 32 px": 11
+        },
+        "perfect_boxes": {
+          "confidence": 0.1,
+          "obstacles": 311,
+          "found": 94,
+          "missed": 217,
+          "false_alarms": 212,
+          "false_alarms_on_water": 98,
+          "missed_by_size": {
+            "under 8 px": 102,
+            "8-16 px": 60,
+            "16-32 px": 45,
+            "over 32 px": 10
+          }
+        },
+        "median_movement_px": 12.041494533058916,
+        "movement_measured_on": 95
+      },
+      "2 frames later": {
+        "frames": 322,
+        "confidence": 0.1,
+        "obstacles": 312,
+        "found": 34,
+        "missed": 278,
+        "false_alarms": 244,
+        "false_alarms_on_water": 104,
+        "missed_by_size": {
+          "under 8 px": 101,
+          "8-16 px": 81,
+          "16-32 px": 71,
+          "over 32 px": 25
+        },
+        "perfect_boxes": {
+          "confidence": 0.1,
+          "obstacles": 312,
+          "found": 36,
+          "missed": 276,
+          "false_alarms": 270,
+          "false_alarms_on_water": 141,
+          "missed_by_size": {
+            "under 8 px": 101,
+            "8-16 px": 79,
+            "16-32 px": 71,
+            "over 32 px": 25
+          }
+        },
+        "median_movement_px": 22.13872019800843,
+        "movement_measured_on": 94
+      },
+      "3 frames later": {
+        "frames": 322,
+        "confidence": 0.1,
+        "obstacles": 310,
+        "found": 13,
+        "missed": 297,
+        "false_alarms": 265,
+        "false_alarms_on_water": 121,
+        "missed_by_size": {
+          "under 8 px": 101,
+          "8-16 px": 85,
+          "16-32 px": 75,
+          "over 32 px": 36
+        },
+        "perfect_boxes": {
+          "confidence": 0.1,
+          "obstacles": 310,
+          "found": 16,
+          "missed": 294,
+          "false_alarms": 290,
+          "false_alarms_on_water": 162,
+          "missed_by_size": {
+            "under 8 px": 101,
+            "8-16 px": 84,
+            "16-32 px": 74,
+            "over 32 px": 35
+          }
+        },
+        "median_movement_px": 29.745681208921955,
+        "movement_measured_on": 91
+      },
+      "4 frames later": {
+        "frames": 322,
+        "confidence": 0.1,
+        "obstacles": 307,
+        "found": 8,
+        "missed": 299,
+        "false_alarms": 270,
+        "false_alarms_on_water": 134,
+        "missed_by_size": {
+          "under 8 px": 99,
+          "8-16 px": 84,
+          "16-32 px": 80,
+          "over 32 px": 36
+        },
+        "perfect_boxes": {
+          "confidence": 0.1,
+          "obstacles": 307,
+          "found": 8,
+          "missed": 299,
+          "false_alarms": 298,
+          "false_alarms_on_water": 165,
+          "missed_by_size": {
+            "under 8 px": 99,
+            "8-16 px": 84,
+            "16-32 px": 80,
+            "over 32 px": 36
+          }
+        },
+        "median_movement_px": 37.79219496139381,
+        "movement_measured_on": 91
+      }
+    }
+  },
+  "time": {
+    "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+    "logical_cpus": 22,
+    "in_docker": true,
+    "threads": 1,
+    "includes": "letterbox, model, NMS, mapping back. Not reading the file or drawing.",
+    "tiles": {
+      "frame": "1920x1080",
+      "tile": 640,
+      "overlap_asked": 0.15,
+      "number": 8,
+      "left_edges": [
+        0,
+        427,
+        853,
+        1280
+      ],
+      "top_edges": [
+        0,
+        440
+      ],
+      "overlap_real": [
+        0.333,
+        0.312
+      ]
+    },
+    "setups": {
+      "640 px (the product)": {
+        "median_ms": 91.20589950180147,
+        "p95_ms": 109.26789780169202,
+        "cpu_seconds_per_frame": 0.09336126715714284,
+        "rounds": [
+          {
+            "runs": 70,
+            "median_ms": 83.94026299720281,
+            "p95_ms": 99.26451170031214,
+            "cpu_seconds_per_frame": 0.08511149654285716
+          },
+          {
+            "runs": 70,
+            "median_ms": 98.58402799727628,
+            "p95_ms": 137.58571520156693,
+            "cpu_seconds_per_frame": 0.10403536437142853
+          },
+          {
+            "runs": 70,
+            "median_ms": 91.20589950180147,
+            "p95_ms": 109.26789780169202,
+            "cpu_seconds_per_frame": 0.09336126715714284
+          }
+        ]
+      },
+      "INT8, 640 px": {
+        "median_ms": 46.95052500028396,
+        "p95_ms": 53.17367090428888,
+        "cpu_seconds_per_frame": 0.04742161948571432,
+        "rounds": [
+          {
+            "runs": 70,
+            "median_ms": 44.17472949717194,
+            "p95_ms": 52.66799660130346,
+            "cpu_seconds_per_frame": 0.04526422714285714
+          },
+          {
+            "runs": 70,
+            "median_ms": 46.95052500028396,
+            "p95_ms": 53.17367090428888,
+            "cpu_seconds_per_frame": 0.04742161948571432
+          },
+          {
+            "runs": 70,
+            "median_ms": 47.02024949801853,
+            "p95_ms": 55.54219764926528,
+            "cpu_seconds_per_frame": 0.0479457879285714
+          }
+        ]
+      },
+      "480 px": {
+        "median_ms": 48.11322200475843,
+        "p95_ms": 53.83858380337187,
+        "cpu_seconds_per_frame": 0.04774005312857145,
+        "rounds": [
+          {
+            "runs": 70,
+            "median_ms": 48.11322200475843,
+            "p95_ms": 53.83858380337187,
+            "cpu_seconds_per_frame": 0.04774005312857145
+          },
+          {
+            "runs": 70,
+            "median_ms": 49.04727849861956,
+            "p95_ms": 57.0061315465864,
+            "cpu_seconds_per_frame": 0.04897003467142856
+          },
+          {
+            "runs": 70,
+            "median_ms": 44.26711150154006,
+            "p95_ms": 47.357834950162214,
+            "cpu_seconds_per_frame": 0.04452041717142866
+          }
+        ]
+      },
+      "1920x1080 shrunk to 640 px": {
+        "median_ms": 85.57039700099267,
+        "p95_ms": 93.84022179729072,
+        "cpu_seconds_per_frame": 0.08664950834285717,
+        "rounds": [
+          {
+            "runs": 70,
+            "median_ms": 85.57039700099267,
+            "p95_ms": 102.36848775093675,
+            "cpu_seconds_per_frame": 0.08664950834285717
+          },
+          {
+            "runs": 70,
+            "median_ms": 88.20551450116909,
+            "p95_ms": 93.84022179729072,
+            "cpu_seconds_per_frame": 0.08885106357142862
+          },
+          {
+            "runs": 70,
+            "median_ms": 82.50294499885058,
+            "p95_ms": 87.56099295023887,
+            "cpu_seconds_per_frame": 0.08284465399999996
+          }
+        ]
+      },
+      "1920x1080 in tiles": {
+        "median_ms": 689.5133080033702,
+        "p95_ms": 737.3342879996926,
+        "cpu_seconds_per_frame": 0.7016427628666672,
+        "rounds": [
+          {
+            "runs": 15,
+            "median_ms": 732.0527760020923,
+            "p95_ms": 1075.176585101144,
+            "cpu_seconds_per_frame": 0.7791127412666669
+          },
+          {
+            "runs": 15,
+            "median_ms": 689.5133080033702,
+            "p95_ms": 737.3342879996926,
+            "cpu_seconds_per_frame": 0.7016427628666672
+          },
+          {
+            "runs": 15,
+            "median_ms": 655.7569700016757,
+            "p95_ms": 670.9337723004865,
+            "cpu_seconds_per_frame": 0.6560402167333327
+          }
+        ]
+      }
+    }
+  }
+}
