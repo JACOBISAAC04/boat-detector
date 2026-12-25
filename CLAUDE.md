@@ -1,7 +1,7 @@
 # CV-1: Obstacle detector for an unmanned boat (RSKD Labs take-home)
 
 Full brief: `private/brief.pdf` (gitignored). Read it once at the start of Phase 0. If this file and the brief disagree, the brief wins.
-Our deadline: **Sat 26 Dec 2026, 8 PM IST**. (RSKD's form closes at 11:59 PM IST the same day.)
+Deadline: **Mon 28 Dec 2026, 11:59 PM IST** (moved by RSKD on 25 Dec).
 
 ## How we work
 
@@ -151,7 +151,7 @@ Last updated: Fri 25 Dec 2026. Reasons and costs of every decision are in `docs/
 **Plan**
 - 24 Dec: train A and B again with COCO boats, choose old or new, tune. No test score before that.
 - 25 Dec: results, failures, README, then Jacob studies.
-- 26 Dec: fresh-clone test, scaling answers, video, submit by 8 PM.
+- 25 to 28 Dec: scaling answers, video, submit by 28 Dec, 11:59 PM IST.
 
 **Decided by Jacob (don't reopen)**
 - MODD2 is the **final dataset**. The MODD v1 retry is stopped, don't start it again. Every 4th left-camera frame. Always write "MODD2", never "MODD", for it.
@@ -177,15 +177,15 @@ Last updated: Fri 25 Dec 2026. Reasons and costs of every decision are in `docs/
 **The product runs the new B** (`yolo11n-boat-modd2-coco` 2.0.0, NMS 0.30, confidence 0.10). Tests, both samples and bad inputs were checked on port 8090.
 
 **Next steps**
-1. Jacob: push, publish the `model-2.0.0` release with the two `.pt` files, make the repo public, record the video, email the failure images, submit. Checklist in `private/SUBMIT.md`, script in `private/VIDEO.md`.
-2. Claude, after the push: fresh-clone test from GitHub on port 8090, without cache.
-3. Jacob may reword "Why A scores higher" and the captions in `results/modd2/failures.md`. No MODD2 frame goes in the repo until the authors give permission.
+1. Jacob: push, publish the `model-2.0.0` release with the two `.pt` files, make the repo public, record the video (it shows the five failure images), submit. Checklist in `private/SUBMIT.md`, script in `private/VIDEO.md`.
+2. The fresh-clone test from GitHub passed on 25 Dec (port 8090, no cache). Still to check once the repo is public: the release files and their checksums.
+3. Jacob may reword "Why A scores higher" and the captions in `results/modd2/failures.md`. No MODD2 frame goes in the repo.
 
 **Scaling question 1:** 0.0837 CPU seconds per frame with 1 thread (83.3 ms), so 16.7 busy cores for 200 frames per second, before headroom. Details in `docs/decisions.md`.
 
 **Scaling measurements are done** (25 Dec, `results/modd2/scaling.json`, `scripts/scaling.py`, validation only). Missed of 308: 97 now (91 ms), INT8 99 (47 ms), 480 px 106 (48 ms), old boxes on every 2nd frame 197-200. 1920x1080 needs 8 tiles, 690 ms. Don't mix these times with the 24 Dec table.
 
-**The repo was audited against the brief on 25 Dec.** The README is fixed: details are in `docs/results.md`, all commands in `docs/reproduce.md`. The failure images go to RSKD by email. Before going public, all files and the git history were searched for secrets: none found.
+**The repo was audited against the brief on 25 Dec.** The README is fixed: details are in `docs/results.md`, all commands in `docs/reproduce.md`. RSKD approved MODD2 because the MODD link was down. They want no dataset frames in a public repo: the README names sequence, frame and caption, and the video shows the images. Before going public, all files and the git history were searched for secrets: none found.
 
 **What to report for MODD2:** mAP50 is the main score. Also recall by real size at the model's input, the two test groups, and false alarms mostly above the water line (moored boats are often unlabelled).
 

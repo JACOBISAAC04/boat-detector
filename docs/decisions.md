@@ -103,7 +103,7 @@ We have not seen a real file. The brief only says that boxes are in `largeobject
 - **Decision:** if MODD v1 has not arrived by 24 Dec, 2 PM, we train on MODD2. This replaces the earlier "no MODD2" rule.
 - **Reason:** the MODD v1 server has been down since at least 22 Dec and RSKD has not sent a copy. MODD2 comes from the same research group, from its own server, and its frames are also filmed from a small unmanned boat with boxes for large and small obstacles.
 - **Cost:** it is not the dataset the brief names, so our numbers can't be compared with other MODD results. We must say MODD2 everywhere and explain why. Its frames are twice as wide (1278x958), so they lose detail at the model's 640 px input.
-- **Terms:** the source page states a licence (CC BY 4.0) for its MaSTr1325 dataset, but none for MODD2. So no MODD2 frame goes in the repo until that is settled. The brief's failure images depend on this.
+- **Terms:** the source page states a licence (CC BY 4.0) for its MaSTr1325 dataset, but none for MODD2. So no MODD2 frame goes in the repo.
 
 ## 2026-12-23: Download only part of MODD2
 - **Decision:** read the zip's index over the network, then fetch every 4th labelled left-camera frame: 2,939 of 11,703. The full video zip is 6.07 GB.
@@ -242,6 +242,7 @@ Validation only (kope82, 324 frames, 308 obstacles). From `results/modd2/compare
 
 ## 2026-12-24: MODD2 is the final dataset (decided by Jacob)
 - **Reason:** the MODD v1 server never answered, and there are two days left. The download retry is stopped.
+- **Approved by RSKD:** see "RSKD's answers" below.
 - **Cost:** the brief names MODD. The README must say that we used MODD2, and why.
 
 ## 2026-12-24: Train A and B again with COCO boat pictures (decided by Jacob, rules fixed before training)
@@ -336,11 +337,11 @@ Scored after the tag `model-2.0.0` was pushed. NMS 0.30, counts at confidence 0.
 
 ## 2026-12-24: Twelve failure candidates, picked for variety
 - `find_failures.py` ranks misses by area, so it never lists tiny ones, although 114 of the 278 misses are under 8 px. One was added by hand (number 7).
-- The list is in `results/modd2/failure_candidates.json`. The pictures stay in `data/failures/modd2/`, because MODD2 states no licence.
+- The list is in `results/modd2/failure_candidates.json`. The pictures stay in `data/failures/modd2/`, which git ignores.
 
 ## 2026-12-24: MODD2 frames stay out of the repo (decided by Jacob)
-- **Reason:** MODD2 states no licence, so its frames stay private until the authors give permission.
-- **Cost:** the five failures the brief asks for can only be described in the README, not shown, unless permission comes in time.
+- **Reason:** MODD2 states no licence. RSKD later confirmed the rule, see "RSKD's answers" below.
+- **Cost:** the README describes the five failures, but can't show them.
 
 ## 2026-12-24: Why the model finds fewer 16-32 px obstacles than 8-16 px ones
 From `results/modd2/miss_check.json`. Diagnosis only, nothing was changed.
@@ -413,3 +414,9 @@ From `scripts/scaling.py`, saved in `results/modd2/scaling.json`. kope82 validat
 ## 2026-12-25: The `placeholder` switch is removed
 - **Reason:** it showed a warning on the page while the stock model stood in for ours. That ended on 24 Dec.
 - **Cost:** `/health` has one field less. The model, its settings and the scores did not change.
+
+## 2026-12-25: RSKD's answers to everyone on this task
+- **MODD2 is approved** in place of MODD, because the MODD link was down. The README must name the dataset.
+- **No dataset frames in a public repo.** The README gives the sequence, frame number and caption of each failure, and the images are shown in the video.
+- **New deadline:** 28 Dec 2026, 11:59 PM IST.
+- **Cost:** someone who reads only the README can't see the failures. The model, settings, splits and scores did not change.
