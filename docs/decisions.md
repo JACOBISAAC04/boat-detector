@@ -373,3 +373,24 @@ Jacob chose numbers 1, 6, 7, 9 and 11 of the 12 candidates. Write-up in `results
 
 - **Limits:** the crops were centred on objects we already knew, so tiles in real use would do worse. Changing the pixels shows what the model reacts to, not why training made it so.
 - **Nothing was changed.** These are test frames, so using them to tune would spoil the score.
+
+## 2026-12-25: Measurements for the scaling questions
+From `scripts/scaling.py`, saved in `results/modd2/scaling.json`. kope82 validation only, 308 obstacles, confidence 0.10, NMS 0.30, 1 thread, in the Linux container. The product, its settings and the test scores did not change.
+
+| Setup | ms per frame | CPU seconds | Missed of 308 | False alarms (on water) |
+|---|---|---|---|---|
+| Product, 640 px | 91 | 0.0934 | 97 | 70 (20) |
+| INT8, 640 px | 47 | 0.0474 | 99 | 63 (15) |
+| 480 px | 48 | 0.0477 | 106 | 63 (8) |
+| Every 2nd frame of our data, old boxes reused | half the work | half | 197 or 200 | 163 or 182 (75 or 79) |
+| 1920x1080 shrunk to 640 px | 86 | 0.0866 | not measured | not measured |
+| 1920x1080 in 8 tiles | 690 | 0.7016 | not measured | not measured |
+
+- **INT8 costs the least:** half the time for 2 more misses. It was calibrated on 100 training frames. The last step of the network stays in normal numbers, because rounding boxes (0-640) and scores (0-1) together would destroy the scores.
+- **480 px loses the tiny ones:** under 8 px it misses 58, not 42. At 8-16 px it misses fewer (40, not 48). It uses the same weights and was not trained again at 480 px.
+- **Reusing old boxes doesn't work on this boat.** Our pictures are every 4th frame, so a reused box is 4 video frames old (0.4 s; the group's page gives 10 frames per second for its boat cameras). That is too harsh for a 10 fps stream. The labels of all frames are on disk, so we also compared our boxes with the labels 1 frame later (0.1 s): 232 of 311 missed, not 96 of 306. Labels reused as perfect boxes still miss 217 of 311. The reason is movement: a median of 12 px in 0.1 s (95 frames with one obstacle). Skipping frames needs a tracker or motion correction, which we did not build.
+- **What "missed" means there:** overlap under 0.5. For a tiny object, a few pixels are enough, so the box is wrong but often still close.
+- **8 tiles, not fewer:** 4 across and 2 down. The real overlap is 33% and 31%, because 3 across or 1 down would not cover the frame.
+- **The 1920x1080 pictures are enlarged MODD2 frames,** good for timing only. They say nothing about small buoys.
+- **Noise:** the 640 px rounds took 84, 99 and 91 ms, and the table run on 24 Dec had 83 ms. Compare setups inside this table, not with the README. INT8 speed also depends on the processor.
+- **Cost:** one recording, so a difference of 2 obstacles may be luck.

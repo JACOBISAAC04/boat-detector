@@ -146,7 +146,7 @@ Done when: `docker compose up` works and the parity test passes.
 
 ## Status (update at the end of every session)
 
-Last updated: Thu 24 Dec 2026, evening IST. Reasons and costs of every decision are in `docs/decisions.md`.
+Last updated: Fri 25 Dec 2026. Reasons and costs of every decision are in `docs/decisions.md`.
 
 **Plan**
 - 24 Dec: train A and B again with COCO boats, choose old or new, tune. No test score before that.
@@ -181,6 +181,10 @@ Last updated: Thu 24 Dec 2026, evening IST. Reasons and costs of every decision 
 2. README (results are filled in): the *To write* section (one decision and its cost), MODD2 paths in the commands, cite Bovcon et al. 2018 and Lin et al. 2014 (COCO), COCO's licence, the extra data, container commands for `.pt` rows. MODD2 states no licence, so none of its frames go in the repo, failure images included, until the authors give permission.
 
 **Scaling question 1:** 0.0837 CPU seconds per frame with 1 thread (83.3 ms), so 16.7 busy cores for 200 frames per second, before headroom. Details in `docs/decisions.md`.
+
+**Scaling measurements are done** (25 Dec, `results/modd2/scaling.json`, `scripts/scaling.py`, validation only). Missed of 308: 97 now (91 ms), INT8 99 (47 ms), 480 px 106 (48 ms), old boxes on every 2nd frame 197-200. 1920x1080 needs 8 tiles, 690 ms. Don't mix these times with the 24 Dec table.
+
+**The repo was audited against the brief on 25 Dec.** Nothing is fixed yet. Biggest gaps: no failure images, unfinished README.
 
 **What to report for MODD2:** mAP50 is the main score. Also recall by real size at the model's input, the two test groups, and false alarms mostly above the water line (moored boats are often unlabelled).
 
