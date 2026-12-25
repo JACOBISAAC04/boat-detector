@@ -178,13 +178,13 @@ Last updated: Fri 25 Dec 2026. Reasons and costs of every decision are in `docs/
 
 **Next steps**
 1. Jacob rewrites the captions in `results/modd2/failures.md` in his own words (failures 1, 6, 7, 9, 11, causes checked). Pictures are in `data/failures/modd2/final/`. MODD2 frames stay out of the repo until the authors give permission.
-2. README (results are filled in): the *To write* section (one decision and its cost), MODD2 paths in the commands, cite Bovcon et al. 2018 and Lin et al. 2014 (COCO), COCO's licence, the extra data, container commands for `.pt` rows. MODD2 states no licence, so none of its frames go in the repo, failure images included, until the authors give permission.
+2. Jacob reads the README and puts the A and B gap in his own words. No MODD2 frame goes in the repo, failure images included, until the authors give permission.
 
 **Scaling question 1:** 0.0837 CPU seconds per frame with 1 thread (83.3 ms), so 16.7 busy cores for 200 frames per second, before headroom. Details in `docs/decisions.md`.
 
 **Scaling measurements are done** (25 Dec, `results/modd2/scaling.json`, `scripts/scaling.py`, validation only). Missed of 308: 97 now (91 ms), INT8 99 (47 ms), 480 px 106 (48 ms), old boxes on every 2nd frame 197-200. 1920x1080 needs 8 tiles, 690 ms. Don't mix these times with the 24 Dec table.
 
-**The repo was audited against the brief on 25 Dec.** Nothing is fixed yet. Biggest gaps: no failure images, unfinished README.
+**The repo was audited against the brief on 25 Dec.** The README is fixed: details are in `docs/results.md`, all commands in `docs/reproduce.md`. Still open: no failure images (ask RSKD), video, scaling answers, public repo.
 
 **What to report for MODD2:** mAP50 is the main score. Also recall by real size at the model's input, the two test groups, and false alarms mostly above the water line (moored boats are often unlabelled).
 

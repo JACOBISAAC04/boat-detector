@@ -394,3 +394,14 @@ From `scripts/scaling.py`, saved in `results/modd2/scaling.json`. kope82 validat
 - **The 1920x1080 pictures are enlarged MODD2 frames,** good for timing only. They say nothing about small buoys.
 - **Noise:** the 640 px rounds took 84, 99 and 91 ms, and the table run on 24 Dec had 83 ms. Compare setups inside this table, not with the README. INT8 speed also depends on the processor.
 - **Cost:** one recording, so a difference of 2 obstacles may be luck.
+
+## 2026-12-25: `/detect` keeps returning an object
+- **Decision:** the list of boxes stays inside `boxes`, next to `annotated_image`. The README shows a sample response.
+- **Reason:** the brief asks for boxes and an annotated copy, and a bare list has no place for the picture.
+- **Cost:** a test that expects a bare list would fail. We think that is unlikely, because the brief doesn't name the upload field either.
+
+## 2026-12-25: Scoring commands in the README run in the tools container
+- **Problem:** in a new Python environment on the laptop, Windows Smart App Control blocked `pycocotools`, so the scoring command failed.
+- **Decision:** only the download runs in plain Python. Everything else runs in the `boat-tools` container.
+- **Cost:** a 2 GB image to build first.
+- **The test set was run again for this,** with the frozen models and settings, only to check that the commands work. The output went to a throwaway folder. Nothing was tuned, and `results/` did not change.
