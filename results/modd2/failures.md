@@ -1,6 +1,6 @@
 # Five failures on the Split B test
 
-These come from the final model, `yolo11n-boat-modd2-coco` 2.0.0, at confidence 0.10 and NMS 0.30. The model was already frozen, so the checks below only explain what went wrong. Nothing was changed because of them. The numbers are in `failure_checks.json` and `miss_check.json`. MODD2 states no licence, so there are no pictures here; each heading names the frame instead.
+These come from the final model, `yolo11n-boat-modd2-coco` 2.0.0, at confidence 0.10 and NMS 0.30. The model was already frozen, so the checks below only explain what went wrong. Nothing was changed because of them. The numbers are in `failure_checks.json` and `miss_check.json`. Dataset frames don't belong in a public repo, so each heading names the frame, and the images are shown in the walkthrough video.
 
 ## 1. A wooden post right in front of the boat is missed
 `kope75-00-00062200-00062500/00062392L.jpg`
