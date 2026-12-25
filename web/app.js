@@ -38,8 +38,6 @@ async function showModel() {
   try {
     const health = await askService("health");
     $("model").textContent = `Model: ${health.model}, version ${health.version}`;
-    $("placeholder").textContent = health.note;
-    $("placeholder").hidden = !health.placeholder;
     slider.value = defaultConfidence = health.confidence;
   } catch (error) {
     $("model").textContent = error.message;

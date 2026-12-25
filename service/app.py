@@ -35,7 +35,6 @@ def health() -> dict:
         "ready": True,
         "model": SETTINGS["name"],
         "version": SETTINGS["version"],
-        "placeholder": SETTINGS["placeholder"],
         "note": SETTINGS["note"],
         "confidence": SETTINGS["confidence"],
     }
